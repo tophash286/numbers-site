@@ -1,0 +1,137 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Início · AC Sistema</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="finance.js"></script>
+  <script defer src="navigation.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="water" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+    <symbol id="car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol>
+    <symbol id="power" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+    <symbol id="home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+    <symbol id="wifi" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/></symbol>
+    <symbol id="phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+    <symbol id="receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-4-2-3 2-3-2-4 2zM9 8h6M9 12h4"/></symbol>
+  </svg>
+  <header class="header">
+    <h1>Agora vai</h1>
+    <button class="add-expense" id="add" data-view="dashboard" aria-label="Nova despesa" title="Nova despesa" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </header>
+  <main>
+    <section id="dashboard" role="tabpanel" aria-labelledby="dashboardLink" tabindex="0">
+      <div class="balance-card">
+        <div class="balance-top">
+          <span class="balance-label">Saldo atual</span>
+          <button class="edit-balance-btn" id="openBalanceModal" title="Ajustar saldo" aria-label="Ajustar saldo" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+            </svg>
+          </button>
+        </div>
+        <div class="balance-amount" id="balance" aria-live="polite"></div>
+        <div class="balance-footer">
+          <span>Previsto após pendentes</span>
+          <span class="forecast-value" id="forecast" aria-live="polite"></span>
+        </div>
+        <small id="partial" hidden>Previsão parcial · há despesas sem valor</small>
+      </div>
+      <nav class="month-selector" aria-label="Mês de referência">
+        <button class="month-nav-btn" id="prev" data-step="-1" aria-label="Mês anterior"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+        <h2 class="month-title" id="month" aria-live="polite"></h2>
+        <button class="month-nav-btn" id="next" data-step="1" aria-label="Próximo mês"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+      </nav>
+      <h3 class="section-header section-title">Pendentes</h3>
+      <div class="bill-list" id="pending"></div>
+      <h3 class="section-header section-title">Quitadas</h3>
+      <div class="bill-list" id="paid"></div>
+      <h3 class="section-header section-title" id="budgetTitle">Orçamentos do mês</h3>
+      <section id="budgets" aria-labelledby="budgetTitle"></section>
+      <footer>Dados fictícios · Recarregar apaga as alterações.</footer>
+    </section>
+  </main>
+  <div class="toolbar">
+    <div class="bottom-nav" role="tablist" aria-label="Seções do sistema">
+      <button id="dashboardLink" role="tab" aria-selected="true" aria-controls="dashboard" data-heading="Agora vai">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#home"/></svg>Início
+      </button>
+      <button id="budgetsLink" role="tab" aria-selected="false" disabled title="Em breve">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 18 0v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M12 14l4-6 M6 13h1 M12 6v1 M17 13h1"/></svg>Orçamentos
+      </button>
+      <button role="tab" aria-selected="false" disabled title="Em breve">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 1.4 7M12 7v5l3 2"/></svg>Histórico
+      </button>
+      <button role="tab" aria-selected="false" disabled title="Em breve">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 16v-5m7 5V4m7 12V8" stroke-width="2.4"/></svg>Gráficos
+      </button>
+      <button role="tab" aria-selected="false" disabled title="Em breve">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10 2h4l.6 2.5 2 .9 2.3-1.3 2 3.5-1.9 1.8v5.2l1.9 1.8-2 3.5-2.3-1.3-2 .9L14 22h-4l-.6-2.5-2-.9-2.3 1.3-2-3.5L5 14.6V9.4L3.1 7.6l2-3.5 2.3 1.3 2-.9Z"/></svg>Configurações
+      </button>
+    </div>
+    <div id="toast" class="toast" role="status"></div>
+  </div>
+  <template id="row">
+    <article class="bill-item">
+      <button class="action">
+        <span class="bill-icon"><svg><use/></svg></span>
+        <span class="bill-info"><span class="bill-name"></span><span class="badge"></span></span>
+        <span class="bill-amount"></span>
+      </button>
+      <button class="options"><svg viewBox="0 0 24 24"><path stroke-width="3.5" d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+    </article>
+  </template>
+  <dialog id="balanceModal" aria-labelledby="balanceTitle">
+    <form id="balanceForm">
+      <h2 class="modal-title" id="balanceTitle">Ajustar Saldo Atual</h2>
+      <div class="input-group">
+        <label for="newBalanceInput">Novo valor (€)</label>
+        <input id="newBalanceInput" inputmode="decimal" required autofocus placeholder="Ex. 1.850,50">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="cancelBalance">Cancelar</button>
+        <button class="btn-primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="expenseModal" aria-labelledby="title">
+    <form id="editor">
+      <h2 class="modal-title" id="title"></h2>
+      <p id="reference"></p>
+      <label class="input-group">Nome
+        <input id="description" required maxlength="80" pattern=".*\S.*" placeholder="Ex. Água">
+      </label>
+      <label class="input-group">Valor (€)
+        <input id="amount" inputmode="decimal" placeholder="Opcional">
+      </label>
+      <fieldset id="kindField">
+        <legend>Valor da despesa</legend>
+        <label><input type="radio" name="kind" id="confirmed" value="confirmed" checked>Confirmado</label>
+        <label><input type="radio" name="kind" id="estimate" value="estimate">Estimado</label>
+      </fieldset>
+      <div class="input-group">
+        <label for="due">Vencimento (opcional)</label>
+        <div class="date-field">
+          <input id="due" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" autocomplete="off">
+          <label class="calendar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>
+            <input id="picker" type="date" aria-label="Escolher vencimento pelo calendário">
+          </label>
+        </div>
+      </div>
+      <p id="payment"></p>
+      <button type="button" class="btn-secondary" id="already">Já pago · sem descontar do saldo</button>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="cancel">Cancelar</button>
+        <button class="btn-primary" id="save">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

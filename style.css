@@ -17,6 +17,9 @@
   --status-success-bg: rgba(16, 185, 129, 0.14);
 }
 
+/* Folga da barra inferior. No iPhone, respeita a área do indicador de início. */
+:root { --edge-bottom: max(20px, env(safe-area-inset-bottom)); }
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -41,7 +44,7 @@ body {
 main, .toolbar { grid-area: 2 / 1; }
 
 main {
-  --nav-clearance: calc(76px + env(safe-area-inset-bottom));
+  --nav-clearance: calc(80px + var(--edge-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--bg-device);
@@ -69,7 +72,7 @@ footer {
 .top {
   background: radial-gradient(ellipse 200px 110px at 50% 0, rgba(59, 130, 246, 0.16), transparent), linear-gradient(180deg, #141c2f 0%, #0d121f 60%);
   border-bottom: 1px solid var(--border-subtle);
-  padding: calc(10px + env(safe-area-inset-top)) 20px 4px;
+  padding: calc(22px + env(safe-area-inset-top)) 20px 8px;
 }
 .summary-strip {
   display: grid;
@@ -113,7 +116,7 @@ footer {
 .forecast strong { color: var(--text-primary); font-variant-numeric: tabular-nums; }
 #partial { color: #fcd34d; }
 
-.filter-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 10px 0 6px; }
+.filter-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 18px 0 16px; }
 .filter-chip {
   display: flex;
   flex-direction: column;
@@ -291,8 +294,8 @@ progress::-moz-progress-bar { background: var(--fill); border-radius: 8px; }
   grid-template-columns: 1fr 1fr 64px 1fr 1fr;
   align-items: center;
   justify-items: center;
-  height: calc(56px + env(safe-area-inset-bottom));
-  padding: 0 8px env(safe-area-inset-bottom);
+  height: calc(56px + var(--edge-bottom));
+  padding: 0 8px var(--edge-bottom);
   background: rgba(13, 18, 31, 0.92);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
@@ -482,6 +485,11 @@ form { display: grid; gap: 14px; }
 }
 
 /* Telas pequenas */
+@media (max-height: 600px) {
+  :root { --edge-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .top { padding-top: calc(12px + env(safe-area-inset-top)); }
+  .filter-bar { padding: 12px 0 8px; }
+}
 @media (max-width: 370px) {
   .top, main { padding-inline: 10px; }
   .action { gap: 7px; padding-left: 8px; }

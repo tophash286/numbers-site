@@ -195,7 +195,7 @@ function render() {
     const message = document.createElement("p");
     message.className = "empty-state";
     message.textContent = id === "paid" ? "Nenhuma despesa quitada."
-      : filter === "late" ? "Nenhuma despesa atrasada."
+      : filter === "late" ? "Tudo em dia! Nenhuma despesa atrasada."
       : state.expenses.length ? "Nenhuma despesa pendente." : "Toque em + para incluir a primeira despesa.";
     byId(id).append(message);
   }

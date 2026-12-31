@@ -229,23 +229,16 @@ function renderBackup() {
   byId("demoNote").hidden = !demo;
   byId("exportData").disabled = demo;
   byId("importData").disabled = demo;
-  const status = byId("backupStatus");
-  const last = state.lastExport
+  byId("lastBackup").hidden = demo || unreadable;
+  byId("lastBackup").textContent = state.lastExport
     ? "Último backup em " + state.lastExport.split("-").reverse().join("/") + "."
     : "Nenhum backup ainda.";
-  const due = isBackupDue(state, today());
-  status.textContent = unreadable
-    ? "Os dados gravados não puderam ser lidos. Restaure um backup em Mais opções."
-    : last + (due ? " Exporte uma cópia em Mais opções." : "");
-  status.hidden = demo;
-  // O rodapé fica depois da lista. No topo, o aviso é visto ao abrir e já exporta.
+  // Os avisos ficam só no topo da lista. O de backup vem antes do de versão nova, para exportar antes de atualizar.
   const notice = byId("backupNotice");
   const days = Math.round((Date.parse(today()) - Date.parse(state.lastExport)) / 86400000);
-  notice.hidden = demo || unreadable || !due;
-  notice.textContent = (state.lastExport ? "Último backup há " + days + " dias" : "Nenhum backup ainda") +
-    " · Toque para exportar";
-  status.classList.toggle("alert", due || unreadable);
-  byId("more").classList.toggle("alert", !demo && (due || unreadable));
+  notice.hidden = demo || !(unreadable || isBackupDue(state, today()));
+  notice.textContent = unreadable ? "Não foi possível ler os dados · Toque para restaurar um backup"
+    : (state.lastExport ? "Último backup há " + days + " dias" : "Nenhum backup ainda") + " · Toque para exportar";
 }
 
 function finish(message) {
@@ -557,6 +550,10 @@ async function exportBackup() {
 }
 byId("exportData").onclick = exportBackup;
 byId("backupNotice").onclick = async event => {
+  if (unreadable) {
+    byId("backupFile").click();
+    return;
+  }
   // Um toque duplo não pode abrir duas exportações.
   const notice = event.currentTarget;
   notice.disabled = true;

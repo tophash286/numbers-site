@@ -7,13 +7,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="referrer" content="no-referrer">
   <title>Despesas · AC Sistema</title>
-  <link rel="stylesheet" href="style.css?v=0.3.4">
-  <script defer src="finance.js?v=0.3.4"></script>
-  <script defer src="recurrence.js?v=0.3.4"></script>
-  <script defer src="storage.js?v=0.3.4"></script>
-  <script defer src="navigation.js?v=0.3.4"></script>
-  <script defer src="app.js?v=0.3.4"></script>
-  <script defer src="update.js?v=0.3.4"></script>
+  <link rel="stylesheet" href="style.css?v=0.3.5">
+  <script defer src="finance.js?v=0.3.5"></script>
+  <script defer src="recurrence.js?v=0.3.5"></script>
+  <script defer src="history.js?v=0.3.5"></script>
+  <script defer src="storage.js?v=0.3.5"></script>
+  <script defer src="navigation.js?v=0.3.5"></script>
+  <script defer src="app.js?v=0.3.5"></script>
+  <script defer src="charts.js?v=0.3.5"></script>
+  <script defer src="update.js?v=0.3.5"></script>
 </head>
 <body>
   <svg class="symbols" width="0" height="0" aria-hidden="true">
@@ -83,8 +85,53 @@
     <footer>
       <p id="backupStatus"></p>
       <p id="demoNote" hidden>Dados fictícios · Recarregar apaga as alterações.</p>
-      <p id="version">Versão 0.3.4 · Os dados ficam só neste aparelho.</p>
+      <p id="version">Versão 0.3.5 · Os dados ficam só neste aparelho.</p>
     </footer>
+  </main>
+  <main class="charts" id="charts" aria-labelledby="chartsTitle" hidden>
+    <h2 class="modal-title" id="chartsTitle">Contas que oscilam</h2>
+    <p class="empty-state" id="chartsEmpty">Nenhuma conta que muda de valor. Cadastre uma despesa com “Repetir mensalmente” e deixe “Manter o mesmo valor” desmarcado.</p>
+    <div id="chartsContent" hidden>
+      <label class="input-group">Despesa
+        <select id="chartExpense"></select>
+      </label>
+      <section class="chart-card" aria-label="Valor por mês">
+        <div class="chart-head">
+          <p aria-live="polite"><strong id="chartValue"></strong><span id="chartValueMonth"></span></p>
+          <button class="month-nav-btn" id="chartOlder" aria-label="12 meses anteriores"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+          <button class="month-nav-btn" id="chartNewer" aria-label="12 meses seguintes"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+        <div class="chart">
+          <div class="chart-axis" id="chartAxis" aria-hidden="true"></div>
+          <div class="chart-columns" id="chartColumns"></div>
+        </div>
+        <dl class="chart-stats" id="chartStats">
+          <div><dt id="chartAverageLabel"></dt><dd id="chartAverage"></dd></div>
+          <div><dt>Menor</dt><dd id="chartLowest"></dd></div>
+          <div><dt>Maior</dt><dd id="chartHighest"></dd></div>
+        </dl>
+      </section>
+      <section aria-labelledby="pastTitle">
+        <h3 class="section-title" id="pastTitle">Registrar mês passado</h3>
+        <form class="chart-card" id="pastForm">
+          <div class="past-fields">
+            <label class="input-group">Mês
+              <input id="pastMonth" type="month" required>
+            </label>
+            <label class="input-group">Valor (€)
+              <input id="pastAmount" inputmode="decimal" required autocomplete="off" placeholder="Ex. 45,30">
+            </label>
+          </div>
+          <p id="pastNote"></p>
+          <button class="btn-primary" id="pastSave">Registrar</button>
+        </form>
+      </section>
+      <section aria-labelledby="chartMonthsTitle">
+        <h3 class="section-title" id="chartMonthsTitle">Todos os meses</h3>
+        <div class="chart-months" id="chartMonths"></div>
+        <p class="chart-hint">Estimativas não entram no gráfico.</p>
+      </section>
+    </div>
   </main>
   <div class="toolbar">
     <div id="toast" class="toast" role="status"></div>
@@ -97,7 +144,7 @@
     <input type="file" id="backupFile" accept="application/json,.json" hidden>
     <nav class="bottom-nav" aria-label="Navegação principal">
       <button class="nav-item" id="homeTab" aria-current="page" aria-label="Despesas" title="Despesas"><svg aria-hidden="true"><use href="#wallet"/></svg></button>
-      <button class="nav-item" disabled aria-label="Gráficos" title="Gráficos, em breve"><svg aria-hidden="true"><use href="#chart"/></svg></button>
+      <button class="nav-item" id="chartsTab" aria-label="Gráficos" title="Gráficos"><svg aria-hidden="true"><use href="#chart"/></svg></button>
       <button class="fab-add" id="add" aria-label="Nova despesa" title="Nova despesa" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       <button class="nav-item" disabled aria-label="Histórico" title="Histórico, em breve"><svg aria-hidden="true"><use href="#history"/></svg></button>
       <button class="nav-item" id="more" aria-label="Mais opções" title="Mais opções" aria-expanded="false" aria-controls="moreMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3.5" d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>

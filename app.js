@@ -211,6 +211,7 @@ function render() {
     chip.setAttribute("aria-pressed", String(chip.dataset.filter === filter));
   }
   renderBackup();
+  if (!byId("charts").hidden) renderCharts();
 }
 
 function renderBackup() {

@@ -181,7 +181,9 @@ function renderBudgets({categories}) {
 
 function statusOf(item) {
   if (item.payment) return ["success", "Paga"];
-  const note = item.cents === null ? "Sem valor" : "";
+  // No atraso, o vermelho cobre a cor da estimativa. Por isso a etiqueta diz a palavra.
+  const note = item.cents === null ? "Sem valor"
+    : !item.confirmed && isLate(item, today()) ? "Estimada" : "";
   const date = !item.due ? "Sem vencimento"
     : item.duePredicted ? "Estimado para " + item.due.slice(8) + "/" + item.due.slice(5, 7)
     : dueText(item.due, today());
@@ -190,37 +192,35 @@ function statusOf(item) {
   return [tone, [date, note].filter(Boolean).join(" · ")];
 }
 
-// O ícone fica antes do "…". Em texto, aparece no menu e no leitor de tela.
+// Na linha, a cor separa os dois. Em texto, aparece no menu e no leitor de tela.
 function valueKind(item) {
-  if (item.payment || item.cents === null) return null;
-  return item.confirmed ? ["confirmed-value", "Valor confirmado"] : ["estimated-value", "Valor estimado"];
+  if (item.payment || item.cents === null) return "";
+  return item.confirmed ? "Valor confirmado" : "Valor estimado";
 }
 
 function renderRow(item) {
   const row = byId("row").content.firstElementChild.cloneNode(true);
   const [tone, label] = statusOf(item);
-  const action = row.querySelector(".action");
+  const led = row.querySelector(".led");
   const options = row.querySelector(".options");
   row.classList.toggle("paid", !!item.payment);
+  row.classList.toggle("repeats", !!item.series);
   row.classList.add("tone-" + tone);
   row.querySelector(".bill-name").textContent = item.name;
   row.querySelector(".bill-amount").textContent = money(item.cents);
-  const kind = valueKind(item);
-  row.querySelector(".value-icon").toggleAttribute("hidden", !kind);
-  if (kind) row.querySelector(".value-icon use").setAttribute("href", "#" + kind[0]);
   row.querySelector(".repeat-icon").toggleAttribute("hidden", !item.series);
   const badge = row.querySelector(".badge");
   badge.classList.add("badge-" + tone);
   badge.textContent = label;
-  // Só um valor confirmado pode ser pago. Sem confirmação, o toque abre o valor.
+  row.querySelector(".value-kind").textContent = valueKind(item);
+  // Só o LED paga. Sem valor confirmado, abre o valor. Aceso, pergunta antes de desfazer.
   const canPay = !item.payment && item.confirmed;
-  action.title = canPay ? "Registrar pagamento" : item.payment ? "Ver detalhes" : "Confirmar valor";
-  action.setAttribute("aria-label", [action.title, item.name, money(item.cents), kind?.[1],
-    item.series && "Mensal", label].filter(Boolean).join(", "));
-  row.onclick = event => {
-    if (options.contains(event.target)) return;
-    // Impede que um toque duplo pague a linha que acabou de subir.
-    if (event.detail > 1 || (canPay && Date.now() < lockUntil)) return;
+  led.title = canPay ? "Registrar pagamento" : item.payment ? "Desfazer pagamento" : "Confirmar valor antes de pagar";
+  led.setAttribute("aria-label", "Pagamento de " + item.name);
+  led.setAttribute("aria-pressed", String(!!item.payment));
+  led.onclick = event => {
+    // Impede que um toque duplo aja na linha que acabou de subir.
+    if (event.detail > 1 || Date.now() < lockUntil) return;
     if (canPay) pay(item);
     else openEditor(item, true);
   };
@@ -382,7 +382,7 @@ function openEditor(item, confirming = false, details = false) {
   editing = item;
   showsDetails = details;
   const payment = item?.payment;
-  byId("title").textContent = payment ? "Despesa paga" : !item ? "Nova despesa"
+  byId("title").textContent = payment ? (confirming ? "Desfazer o pagamento?" : "Despesa paga") : !item ? "Nova despesa"
     : details ? "Nome e repetição" : "Valor e vencimento";
   // As despesas antigas sem vencimento continuam aceitas, no mês em que já estavam.
   const undated = !!item && !item.due;
@@ -392,7 +392,7 @@ function openEditor(item, confirming = false, details = false) {
   byId("reference").textContent = [item?.name, details && money(item.cents),
     undated && "Sem vencimento, fica em " + monthTitle(month), item?.series && "Mensal"].filter(Boolean).join(" · ");
   byId("nameField").hidden = !!item && !details;
-  byId("amountField").hidden = details;
+  byId("amountField").hidden = details || (!!payment && confirming);
   byId("dueField").hidden = !!payment || details;
   byId("description").value = item?.name ?? "";
   byId("amount").value = item?.cents == null ? "" : editable(item.cents);
@@ -402,7 +402,8 @@ function openEditor(item, confirming = false, details = false) {
   for (const input of dialog.querySelectorAll("input")) input.readOnly = !!payment;
   byId("payment").textContent = payment
     ? "Registrada em " + payment.date.split("-").reverse().join("/") +
-      (payment.debit ? " · Desfaça o pagamento para editar." : " · Sem desconto no saldo.")
+      (!payment.debit ? " · Sem desconto no saldo." : confirming ? " · Desfazer devolve " + editable(payment.debit) + "\u00a0€ ao saldo."
+        : " · Desfaça o pagamento para editar.")
     : "";
   byId("onlyThis").checked = true;
   byId("repeat").checked = false;
@@ -525,7 +526,7 @@ function closeRowMenu() {
 function openRowMenu(item, button) {
   let readyAt = 0;
   byId("rowMenuTitle").textContent = item.name;
-  const facts = [valueKind(item)?.[1], item.series && "Mensal"].filter(Boolean).join(" · ");
+  const facts = [valueKind(item), item.series && "Mensal"].filter(Boolean).join(" · ");
   byId("rowMenuFacts").textContent = facts;
   byId("rowMenuFacts").hidden = !facts;
   for (const [id, applies, run] of rowActions) {

@@ -7,21 +7,19 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="referrer" content="no-referrer">
   <title>Despesas · Numbers</title>
-  <link rel="stylesheet" href="style.css?v=0.3.15">
-  <script defer src="finance.js?v=0.3.15"></script>
-  <script defer src="recurrence.js?v=0.3.15"></script>
-  <script defer src="history.js?v=0.3.15"></script>
-  <script defer src="storage.js?v=0.3.15"></script>
-  <script defer src="copies.js?v=0.3.15"></script>
-  <script defer src="navigation.js?v=0.3.15"></script>
-  <script defer src="app.js?v=0.3.15"></script>
-  <script defer src="charts.js?v=0.3.15"></script>
-  <script defer src="update.js?v=0.3.15"></script>
+  <link rel="stylesheet" href="style.css?v=0.3.16">
+  <script defer src="finance.js?v=0.3.16"></script>
+  <script defer src="recurrence.js?v=0.3.16"></script>
+  <script defer src="history.js?v=0.3.16"></script>
+  <script defer src="storage.js?v=0.3.16"></script>
+  <script defer src="copies.js?v=0.3.16"></script>
+  <script defer src="navigation.js?v=0.3.16"></script>
+  <script defer src="app.js?v=0.3.16"></script>
+  <script defer src="charts.js?v=0.3.16"></script>
+  <script defer src="update.js?v=0.3.16"></script>
 </head>
 <body>
   <svg class="symbols" width="0" height="0" aria-hidden="true">
-    <symbol id="confirmed-value" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M9 15l2 2 4-4"/></symbol>
-    <symbol id="estimated-value" viewBox="0 0 24 24"><path d="M4 9.5c2.7-3 5.3-3 8 0s5.3 3 8 0M4 16.5c2.7-3 5.3-3 8 0s5.3 3 8 0"/></symbol>
     <symbol id="monthly" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
     <symbol id="late" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3ZM12 9v4M12 17h.01"/></symbol>
     <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
@@ -150,12 +148,11 @@
   </div>
   <template id="row">
     <article class="bill-item">
-      <button class="action">
-        <span class="bill-info"><span class="bill-name"></span><span class="badge"></span></span>
-        <span class="bill-icons"><svg class="repeat-icon" aria-hidden="true"><use href="#monthly"/></svg><svg class="value-icon" aria-hidden="true"><use/></svg></span>
-      </button>
+      <button class="led"></button>
+      <span class="bill-info"><span class="bill-name"></span><span class="badge"></span><span class="value-kind visually-hidden"></span></span>
+      <svg class="repeat-icon" role="img" aria-label="Mensal"><use href="#monthly"/></svg>
+      <span class="bill-amount"></span>
       <button class="options" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path stroke-width="3.5" d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
-      <span class="bill-amount" aria-hidden="true"></span>
     </article>
   </template>
   <dialog id="balanceModal" aria-labelledby="balanceTitle">
@@ -231,7 +228,7 @@
   </dialog>
   <dialog id="aboutModal" aria-labelledby="aboutTitle">
     <h2 class="modal-title" id="aboutTitle">Numbers</h2>
-    <p id="version">Versão 0.3.15</p>
+    <p id="version">Versão 0.3.16</p>
     <p>Os dados ficam só neste aparelho.</p>
     <p id="lastBackup"></p>
     <button type="button" class="btn-secondary" id="closeAbout" autofocus>Fechar</button>

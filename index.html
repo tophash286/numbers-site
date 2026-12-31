@@ -7,16 +7,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="referrer" content="no-referrer">
   <title>Despesas · Numbers</title>
-  <link rel="stylesheet" href="style.css?v=0.3.18">
-  <script defer src="finance.js?v=0.3.18"></script>
-  <script defer src="recurrence.js?v=0.3.18"></script>
-  <script defer src="history.js?v=0.3.18"></script>
-  <script defer src="storage.js?v=0.3.18"></script>
-  <script defer src="copies.js?v=0.3.18"></script>
-  <script defer src="navigation.js?v=0.3.18"></script>
-  <script defer src="app.js?v=0.3.18"></script>
-  <script defer src="charts.js?v=0.3.18"></script>
-  <script defer src="update.js?v=0.3.18"></script>
+  <link rel="stylesheet" href="style.css?v=0.3.19">
+  <script defer src="finance.js?v=0.3.19"></script>
+  <script defer src="recurrence.js?v=0.3.19"></script>
+  <script defer src="history.js?v=0.3.19"></script>
+  <script defer src="storage.js?v=0.3.19"></script>
+  <script defer src="copies.js?v=0.3.19"></script>
+  <script defer src="navigation.js?v=0.3.19"></script>
+  <script defer src="app.js?v=0.3.19"></script>
+  <script defer src="charts.js?v=0.3.19"></script>
+  <script defer src="update.js?v=0.3.19"></script>
 </head>
 <body>
   <svg class="symbols" width="0" height="0" aria-hidden="true">
@@ -42,7 +42,7 @@
         <span class="summary-val" id="balance" aria-live="polite"></span>
       </button>
       <div class="summary-col">
-        <span class="summary-label">Pago</span>
+        <span class="summary-label">Quitado</span>
         <span class="summary-val" id="paidTotal"></span>
       </div>
       <div class="summary-col">
@@ -54,7 +54,7 @@
     <div class="filter-bar" role="group" aria-label="Filtrar despesas">
       <button class="filter-chip" data-filter="late" aria-pressed="false"><svg aria-hidden="true"><use href="#late"/></svg>Atrasadas</button>
       <button class="filter-chip" data-filter="pending" aria-pressed="false"><svg aria-hidden="true"><use href="#clock"/></svg>Pendentes</button>
-      <button class="filter-chip" data-filter="paid" aria-pressed="false"><svg aria-hidden="true"><use href="#check"/></svg>Pagas</button>
+      <button class="filter-chip" data-filter="paid" aria-pressed="false"><svg aria-hidden="true"><use href="#check"/></svg>Quitado</button>
       <button class="filter-chip" id="budgetFilter" disabled title="Em breve"><svg aria-hidden="true"><use href="#gauge"/></svg>Orçamentos</button>
     </div>
     <nav class="month-selector" aria-label="Mês do vencimento">
@@ -71,7 +71,7 @@
       <div class="bill-list" id="pending"></div>
     </section>
     <section id="paidSection" aria-labelledby="paidTitle">
-      <h3 class="section-title"><span id="paidTitle">Pagas</span> (<span id="paidCount">0</span>)</h3>
+      <h3 class="section-title"><span id="paidTitle">Quitado</span> (<span id="paidCount">0</span>)</h3>
       <div class="bill-list" id="paid"></div>
     </section>
     <section id="budgetPanel" aria-labelledby="budgetTitle" hidden>
@@ -84,7 +84,7 @@
   </main>
   <main class="charts" id="charts" aria-labelledby="chartsTitle" hidden>
     <h2 class="modal-title" id="chartsTitle">Histórico</h2>
-    <p class="empty-state" id="chartsEmpty">Nenhuma despesa que muda de valor. Cadastre uma despesa com “Repetir mensalmente” e deixe “Manter o mesmo valor” desmarcado.</p>
+    <p class="empty-state" id="chartsEmpty">Nenhuma despesa que muda de valor. Ao cadastrar, marque “Despesa recorrente” e deixe “Valor fixo” desmarcado.</p>
     <div id="chartsContent" hidden>
       <label class="input-group"><span class="visually-hidden">Despesa</span>
         <select id="chartExpense"></select>
@@ -150,7 +150,7 @@
     <article class="bill-item">
       <button class="led"></button>
       <span class="bill-info"><span class="bill-name"></span><span class="badge"></span><span class="value-kind visually-hidden"></span></span>
-      <svg class="repeat-icon" role="img" aria-label="Mensal"><use href="#monthly"/></svg>
+      <svg class="repeat-icon" role="img" aria-label="Recorrente"><use href="#monthly"/></svg>
       <span class="bill-amount"></span>
       <button class="options" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path stroke-width="3.5" d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
     </article>
@@ -203,8 +203,8 @@
         <label><input type="radio" name="scope" id="following">Deste mês em diante</label>
       </fieldset>
       <div class="repeat" id="repeatField">
-        <label id="repeatLabel"><input type="checkbox" id="repeat">Repetir mensalmente</label>
-        <label id="fixedLabel"><input type="checkbox" id="fixed">Manter o mesmo valor</label>
+        <label id="repeatLabel"><input type="checkbox" id="repeat">Despesa recorrente</label>
+        <label id="fixedLabel"><input type="checkbox" id="fixed">Valor fixo</label>
         <p id="repeatNote"></p>
       </div>
       <p id="payment"></p>
@@ -218,17 +218,17 @@
     <div class="row-menu">
       <h2 class="visually-hidden" id="rowMenuTitle"></h2>
       <p id="rowMenuFacts"></p>
-      <button id="menuAlready">Já pago, sem descontar do saldo</button>
+      <button id="menuAlready">Já quitado, sem descontar do saldo</button>
       <button id="menuBill">Valor e vencimento</button>
-      <button id="menuDetails">Nome e repetição</button>
+      <button id="menuDetails">Nome e recorrência</button>
       <button id="menuRemove" class="danger">Excluir</button>
       <button id="menuPaid">Ver detalhes</button>
-      <button id="menuUndo">Desfazer pagamento</button>
+      <button id="menuUndo">Desfazer quitação</button>
     </div>
   </dialog>
   <dialog id="aboutModal" aria-labelledby="aboutTitle">
     <h2 class="modal-title" id="aboutTitle">Numbers</h2>
-    <p id="version">Versão 0.3.18</p>
+    <p id="version">Versão 0.3.19</p>
     <p>Os dados ficam só neste aparelho.</p>
     <p id="lastBackup"></p>
     <button type="button" class="btn-secondary" id="closeAbout" autofocus>Fechar</button>

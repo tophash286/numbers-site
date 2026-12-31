@@ -26,7 +26,7 @@
   --app-light: #93c5fd;
   --app-fill: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
 
-  /* LED de pagamento */
+  /* LED de quitação */
   --led-off: #94a3b8;
   --led-on: #34d399;
   --led-glow: rgba(52, 211, 153, 0.55);
@@ -219,7 +219,7 @@ button:disabled { cursor: default; opacity: .5; }
 }
 .bill-item.paid { border-color: rgba(var(--tone), 0.32); }
 
-/* O LED é o único ponto que paga. Vazado e apagado, ou cheio e aceso, para não depender da cor. */
+/* O LED é o único ponto que quita. Vazado e apagado, ou cheio e aceso, para não depender da cor. */
 .led { display: grid; place-items: center; flex-shrink: 0; width: 44px; min-height: 44px; border-radius: 16px; }
 .led::before {
   content: "";

@@ -35,7 +35,7 @@ let filter = null;
 
 const newId = () => Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
 
-// O saldo do exemplo já reflete as três despesas pagas.
+// O saldo do exemplo já reflete as três despesas quitadas.
 function example(name, icon, cents, day, confirmed = true, paid = false) {
   const reference = monthKey(month);
   const due = reference + "-" + pad(day);
@@ -180,7 +180,7 @@ function renderBudgets({categories}) {
 }
 
 function statusOf(item) {
-  if (item.payment) return ["success", "Paga"];
+  if (item.payment) return ["success", "Quitado"];
   // No atraso, o vermelho cobre a cor da estimativa. Por isso a etiqueta diz a palavra.
   const note = item.cents === null ? "Sem valor"
     : !item.confirmed && isLate(item, today()) ? "Estimada" : "";
@@ -212,10 +212,10 @@ function renderRow(item) {
   const badge = row.querySelector(".badge");
   badge.textContent = label;
   row.querySelector(".value-kind").textContent = valueKind(item);
-  // Só o LED paga. Sem valor confirmado, abre o valor. Aceso, pergunta antes de desfazer.
+  // Só o LED quita. Sem valor confirmado, abre o valor. Aceso, pergunta antes de desfazer.
   const canPay = !item.payment && item.confirmed;
-  led.title = canPay ? "Registrar pagamento" : item.payment ? "Desfazer pagamento" : "Confirmar valor antes de pagar";
-  led.setAttribute("aria-label", "Pagamento de " + item.name);
+  led.title = canPay ? "Quitar" : item.payment ? "Desfazer quitação" : "Confirmar valor antes de quitar";
+  led.setAttribute("aria-label", "Quitar " + item.name);
   led.setAttribute("aria-pressed", String(!!item.payment));
   led.onclick = event => {
     // Impede que um toque duplo aja na linha que acabou de subir.
@@ -259,7 +259,7 @@ function render() {
     if (list.length) continue;
     const message = document.createElement("p");
     message.className = "empty-state";
-    message.textContent = id === "paid" ? "Nenhuma despesa paga."
+    message.textContent = id === "paid" ? "Nenhuma despesa quitada."
       : filter === "late" ? "Tudo em dia! Nenhuma despesa atrasada."
       : state.expenses.length ? "Nenhuma despesa pendente." : "Toque em + para incluir a primeira despesa.";
     byId(id).append(message);
@@ -323,7 +323,7 @@ function applyPayment(target, item, debit) {
 }
 
 function pay(target) {
-  const paid = commit(target.name + " · Pagamento registrado", next => {
+  const paid = commit(target.name + " · Quitado", next => {
     const item = takeExpense(next, target);
     if (item && !item.payment && item.confirmed) applyPayment(next, item, item.cents);
   });
@@ -335,7 +335,7 @@ function syncFields() {
   byId("kindField").hidden = !hasValue || !!editing?.payment || showsDetails;
   byId("amount").setCustomValidity("");
   syncRepeat(hasValue);
-  byId("save").textContent = editing?.payment ? "Desfazer pagamento"
+  byId("save").textContent = editing?.payment ? "Desfazer quitação"
     : editing && !editing.confirmed && hasValue && byId("confirmed").checked ? "Confirmar valor" : "Salvar";
 }
 
@@ -346,7 +346,7 @@ function syncRepeat(hasValue) {
   const inSeries = !!editing?.series;
   const active = changesSeries();
   byId("scopeField").hidden = !inSeries || !!editing.payment;
-  // Fora de uma série, a repetição só aparece no cadastro e em "Nome e repetição".
+  // Fora de uma série, a repetição só aparece no cadastro e em "Nome e recorrência".
   byId("repeatField").hidden = !!editing?.payment || (inSeries ? !active : !!editing && !showsDetails);
   byId("repeatLabel").hidden = inSeries;
   byId("fixedLabel").hidden = !active || !hasValue;
@@ -377,20 +377,20 @@ due.oninput = () => {
   due.setCustomValidity(digits && !picker.value ? "Informe uma data válida em DD/MM/AAAA." : "");
 };
 
-// O cadastro mostra tudo. A edição mostra uma parte por vez: valor e vencimento, ou nome e repetição.
+// O cadastro mostra tudo. A edição mostra uma parte por vez: valor e vencimento, ou nome e recorrência.
 function openEditor(item, confirming = false, details = false) {
   editing = item;
   showsDetails = details;
   const payment = item?.payment;
-  byId("title").textContent = payment ? (confirming ? "Desfazer o pagamento?" : "Despesa paga") : !item ? "Nova despesa"
-    : details ? "Nome e repetição" : "Valor e vencimento";
+  byId("title").textContent = payment ? (confirming ? "Desfazer a quitação?" : "Despesa quitada") : !item ? "Nova despesa"
+    : details ? "Nome e recorrência" : "Valor e vencimento";
   // As despesas antigas sem vencimento continuam aceitas, no mês em que já estavam.
   const undated = !!item && !item.due;
   byId("dueLabel").textContent = undated ? "Vencimento (opcional)" : "Vencimento";
   due.required = !undated && !payment;
   // O campo oculto não informa a despesa nem o valor. A linha abaixo do título informa.
   byId("reference").textContent = [item?.name, details && money(item.cents),
-    undated && "Sem vencimento, fica em " + monthTitle(month), item?.series && "Mensal"].filter(Boolean).join(" · ");
+    undated && "Sem vencimento, fica em " + monthTitle(month), item?.series && "Recorrente"].filter(Boolean).join(" · ");
   byId("nameField").hidden = !!item && !details;
   byId("amountField").hidden = details || (!!payment && confirming);
   byId("dueField").hidden = !!payment || details;
@@ -403,7 +403,7 @@ function openEditor(item, confirming = false, details = false) {
   byId("payment").textContent = payment
     ? "Registrada em " + payment.date.split("-").reverse().join("/") +
       (!payment.debit ? " · Sem desconto no saldo." : confirming ? " · Desfazer devolve " + editable(payment.debit) + "\u00a0€ ao saldo."
-        : " · Desfaça o pagamento para editar.")
+        : " · Desfaça a quitação para editar.")
     : "";
   byId("onlyThis").checked = true;
   byId("repeat").checked = false;
@@ -478,14 +478,14 @@ function saveExpense() {
 
 // Para quando o saldo já reflete o pagamento.
 function settle(target) {
-  commit(target.name + " · Paga, sem novo desconto", next => {
+  commit(target.name + " · Quitado, sem novo desconto", next => {
     const item = takeExpense(next, target);
     if (item && !item.payment && item.confirmed) applyPayment(next, item, 0);
   });
 }
 
 function undoPayment(target) {
-  commit("Pagamento desfeito", next => {
+  commit("Quitação desfeita", next => {
     const item = takeExpense(next, target);
     if (!item?.payment) return;
     next.balance += item.payment.debit;
@@ -507,8 +507,8 @@ for (const id of ["kindField", "scopeField", "repeatField"]) {
 }
 byId("cancel").onclick = () => dialog.close();
 
-// Menu da linha. Por ser uma janela, tocar fora só fecha e não paga outra despesa.
-// Confirmar e pagar são passos separados. "Já pago" só aparece depois de a confirmação estar salva.
+// Menu da linha. Por ser uma janela, tocar fora só fecha e não quita outra despesa.
+// Confirmar e quitar são passos separados. "Já quitado" só aparece depois de a confirmação estar salva.
 const rowActions = [
   ["menuAlready", item => !item.payment && item.confirmed, settle],
   ["menuBill", item => !item.payment, item => openEditor(item)],
@@ -526,7 +526,7 @@ function closeRowMenu() {
 function openRowMenu(item, button) {
   let readyAt = 0;
   byId("rowMenuTitle").textContent = item.name;
-  const facts = [valueKind(item), item.series && "Mensal"].filter(Boolean).join(" · ");
+  const facts = [valueKind(item), item.series && "Recorrente"].filter(Boolean).join(" · ");
   byId("rowMenuFacts").textContent = facts;
   byId("rowMenuFacts").hidden = !facts;
   for (const [id, applies, run] of rowActions) {
@@ -551,7 +551,7 @@ function openRowMenu(item, button) {
 rowMenu.onclick = event => { if (event.target === rowMenu) closeRowMenu(); };
 window.addEventListener("resize", closeRowMenu);
 
-// A exclusão não altera o saldo. Uma despesa paga precisa antes ter o pagamento desfeito.
+// A exclusão não altera o saldo. Uma despesa quitada precisa antes ter a quitação desfeita.
 function openRemoval(item) {
   editing = item;
   const {name, series, due: date} = item;
@@ -561,7 +561,7 @@ function openRemoval(item) {
     (series && date ? " de " + date.slice(8) + "/" + date.slice(5, 7) : "") + "?";
   byId("removeNote").textContent = "O saldo não muda. Não é possível recuperar pelo aplicativo." +
     (series ? " Os meses anteriores ficam." : "") +
-    (kept ? " Pagamentos já feitos em meses seguintes também ficam: " + kept + "." : "");
+    (kept ? " Despesas já quitadas em meses seguintes também ficam: " + kept + "." : "");
   byId("removeOne").textContent = series ? "Excluir só este mês" : "Excluir";
   byId("removeAll").hidden = !series;
   removeModal.showModal();

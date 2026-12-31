@@ -113,7 +113,7 @@ function renderMonths(group) {
     const status = document.createElement("span");
     const amount = document.createElement("strong");
     name.textContent = monthName(monthOf(item));
-    status.textContent = item.payment ? "Paga" : item.cents === null ? "Sem valor" : item.confirmed ? "Pendente" : "Estimada";
+    status.textContent = item.payment ? "Quitado" : item.cents === null ? "Sem valor" : item.confirmed ? "Pendente" : "Estimada";
     amount.textContent = money(item.cents);
     row.append(name, status, amount);
     row.onclick = () => {
@@ -129,15 +129,15 @@ function renderMonths(group) {
 
 const pastProblems = {
   outside: "Escolha um mês antes do atual. A despesa deste mês entra pela lista de despesas.",
-  open: "Este mês está pendente. Toque nele em Todos os meses para confirmar e pagar.",
-  paid: "Este mês já tem pagamento. Toque nele em Todos os meses para ver."
+  open: "Este mês está pendente. Toque nele em Todos os meses para confirmar e quitar.",
+  paid: "Este mês já está quitado. Toque nele em Todos os meses para ver."
 };
 
 function syncPast() {
   const group = chartGroup();
   const action = group && pastMonth.value ? pastEntry(group, pastMonth.value, today().slice(0, 7)) : "add";
   pastMonth.setCustomValidity(pastProblems[action] ?? "");
-  byId("pastNote").textContent = pastProblems[action] ?? "Entra como já pago. O saldo atual e o previsto não mudam.";
+  byId("pastNote").textContent = pastProblems[action] ?? "Entra como já quitado. O saldo atual e o previsto não mudam.";
   byId("pastNote").classList.toggle("alert", action in pastProblems);
   byId("pastSave").textContent = action === "replace" ? "Substituir " + money(group.values.get(pastMonth.value)) : "Registrar";
 }

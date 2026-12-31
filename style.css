@@ -367,6 +367,11 @@ progress::-webkit-progress-bar { background: #282f40; }
 progress::-webkit-progress-value { background: var(--fill); border-radius: 8px; }
 progress::-moz-progress-bar { background: var(--fill); border-radius: 8px; }
 
+/* Dados e backup */
+.symbols { position: absolute; }
+.data-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+#backupStatus.alert { color: #fcd34d; }
+
 /* Barra inferior e avisos */
 .toolbar {
   position: relative;

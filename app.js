@@ -12,32 +12,96 @@ const monthFormat = new Intl.DateTimeFormat("pt-BR", {month: "long", year: "nume
 const currency = new Intl.NumberFormat("pt-BR");
 const now = new Date();
 const month = new Date(now.getFullYear(), now.getMonth(), 1);
-let balance = 185000;
+// Com ?exemplo no endereço, usa dados fictícios em memória e não lê nem grava nada.
+const demo = new URLSearchParams(location.search).has("exemplo");
+let state = emptyState();
+let savedText = null;
+let unreadable = false;
 let editing = null;
 let toastTimer;
 let lockUntil = 0;
 
-// O saldo inicial já reflete as três despesas quitadas.
+const newId = () => Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+
+// O saldo do exemplo já reflete as três despesas quitadas.
 function example(name, icon, cents, day, confirmed = true, paid = false) {
   const reference = monthKey(month);
   const due = reference + "-" + pad(day);
   const payment = paid ? {date: due > today() ? today() : due, debit: cents} : null;
-  return {name, icon, cents, due, confirmed, reference, payment};
+  return {id: newId(), name, icon, cents, due, confirmed, reference, payment};
 }
 
-const expenses = [
-  example("Água", "water", 2500, 20),
-  example("Veículo", "car", 25000, 26),
-  example("Luz", "power", 7000, 28, false),
-  example("Aluguel", "home", 80000, 5, true, true),
-  example("Internet", "wifi", 3500, 10, true, true),
-  example("Celular", "phone", 4000, 15, true, true)
-];
-
-function money(cents) {
-  if (cents === null) return "—";
-  return currency.format(Math.ceil(cents / 100) || 0) + " €";
+function exampleState() {
+  return {...emptyState(), balance: 185000, expenses: [
+    example("Água", "water", 2500, 20),
+    example("Veículo", "car", 25000, 26),
+    example("Luz", "power", 7000, 28, false),
+    example("Aluguel", "home", 80000, 5, true, true),
+    example("Internet", "wifi", 3500, 10, true, true),
+    example("Celular", "phone", 4000, 15, true, true)
+  ]};
 }
+
+function load() {
+  if (demo) {
+    state = exampleState();
+    return;
+  }
+  try {
+    savedText = localStorage.getItem(storageKey);
+    state = savedText === null ? emptyState() : parseState(savedText);
+    unreadable = false;
+  } catch {
+    // Mantém intacto o que está gravado até a pessoa restaurar um backup.
+    state = emptyState();
+    unreadable = true;
+  }
+}
+
+// Grava antes de mostrar. Se falhar, a tela e os campos ficam como estavam.
+function write(next) {
+  if (demo) return true;
+  const text = serializeState(next);
+  try {
+    localStorage.setItem(storageKey, text);
+    if (localStorage.getItem(storageKey) !== text) throw Error("Gravação não confirmada");
+  } catch {
+    alert("Não foi possível salvar. Nada foi alterado.");
+    return false;
+  }
+  savedText = text;
+  return true;
+}
+
+function changedElsewhere() {
+  return !demo && localStorage.getItem(storageKey) !== savedText;
+}
+
+function commit(message, change) {
+  if (unreadable) {
+    alert("Os dados gravados não puderam ser lidos. Restaure um backup antes de continuar.");
+    return false;
+  }
+  if (changedElsewhere()) {
+    load();
+    finish("Os dados mudaram em outra janela. Confira e repita.");
+    return false;
+  }
+  const next = structuredClone(state);
+  change(next);
+  if (!write(next)) return false;
+  state = next;
+  finish(message);
+  return true;
+}
+
+// Os centavos ficam guardados. Só a tela arredonda, sempre para o lado prudente.
+function euros(cents, round) {
+  return currency.format(round(cents / 100) || 0) + " €";
+}
+const money = cents => cents === null ? "—" : euros(cents, Math.ceil);
+const available = cents => euros(cents, Math.floor);
+const editable = cents => String(cents / 100).replace(".", ",");
 
 // Gastos fictícios anteriores à abertura do painel, já refletidos no saldo.
 const budgets = [
@@ -95,7 +159,7 @@ function renderRow(item) {
     if (options.contains(event.target)) return;
     // Impede que um toque duplo pague a linha que acabou de subir.
     if (event.detail > 1 || (canPay && Date.now() < lockUntil)) return;
-    if (canPay) pay(item, item.cents);
+    if (canPay) pay(item);
     else openEditor(item);
   };
   options.setAttribute("aria-label", "Opções de " + item.name);
@@ -108,21 +172,39 @@ function render() {
   for (const heading of document.querySelectorAll(".month-title")) {
     heading.textContent = title[0].toUpperCase() + title.slice(1);
   }
-  byId("balance").textContent = money(balance);
+  byId("balance").textContent = available(state.balance);
   byId("pending").replaceChildren();
   byId("paid").replaceChildren();
   const reference = monthKey(month);
-  const {items, forecast, partial} = monthlyExpenses(expenses, reference, balance);
-  byId("forecast").textContent = money(forecast);
+  const {items, forecast, partial} = monthlyExpenses(state.expenses, reference, state.balance);
+  byId("forecast").textContent = available(forecast);
   byId("partial").hidden = !partial;
-  renderBudgets(monthlyBudgets(budgets, reference, monthKey(now)));
+  byId("budgetPanel").hidden = !demo;
+  if (demo) renderBudgets(monthlyBudgets(budgets, reference, monthKey(now)));
   items.forEach(renderRow);
   for (const id of ["pending", "paid"]) {
     if (byId(id).childElementCount) continue;
     const message = document.createElement("p");
-    message.textContent = id === "pending" ? "Nenhuma despesa pendente." : "Nenhuma despesa quitada.";
+    message.textContent = !state.expenses.length && id === "pending"
+      ? "Toque em + para incluir a primeira despesa."
+      : id === "pending" ? "Nenhuma despesa pendente." : "Nenhuma despesa quitada.";
     byId(id).append(message);
   }
+  renderBackup();
+}
+
+function renderBackup() {
+  byId("demoNote").hidden = !demo;
+  byId("dataPanel").hidden = demo;
+  const status = byId("backupStatus");
+  const last = state.lastExport
+    ? "Último backup em " + state.lastExport.split("-").reverse().join("/") + "."
+    : "Nenhum backup ainda.";
+  const due = isBackupDue(state, today());
+  status.textContent = unreadable
+    ? "Os dados gravados não puderam ser lidos. Restaure um backup."
+    : last + (due ? " Exporte uma cópia." : "");
+  status.classList.toggle("alert", due || unreadable);
 }
 
 function finish(message) {
@@ -135,12 +217,19 @@ function finish(message) {
   toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
 }
 
-function pay(item, debit) {
-  if (item.payment || item.cents === null) return;
+const findExpense = (from, id) => from.expenses.find(item => item.id === id);
+
+function applyPayment(target, item, debit) {
   item.payment = {date: today(), debit};
-  balance -= debit;
-  lockUntil = Date.now() + 450;
-  finish(item.name + (debit ? " · Pagamento registrado" : " · Quitada sem novo desconto"));
+  target.balance -= debit;
+}
+
+function pay({id, name}) {
+  const paid = commit(name + " · Pagamento registrado", next => {
+    const item = findExpense(next, id);
+    if (item && !item.payment && item.cents !== null) applyPayment(next, item, item.cents);
+  });
+  if (paid) lockUntil = Date.now() + 450;
 }
 
 function syncFields() {
@@ -177,7 +266,7 @@ function openEditor(item) {
   byId("title").textContent = payment ? "Despesa quitada" : item ? "Editar despesa" : "Nova despesa";
   byId("reference").textContent = "Referência · " + byId("month").textContent;
   byId("description").value = item?.name ?? "";
-  byId("amount").value = item?.cents == null ? "" : String(item.cents / 100).replace(".", ",");
+  byId("amount").value = item?.cents == null ? "" : editable(item.cents);
   byId(item?.cents && !item.confirmed ? "estimate" : "confirmed").checked = true;
   picker.value = item?.due ?? "";
   picker.parentElement.hidden = !!payment;
@@ -205,48 +294,56 @@ function readMoney(input) {
   return cents;
 }
 
-let balanceEdited = false;
-balanceInput.oninput = () => {
-  balanceEdited = true;
-  balanceInput.setCustomValidity("");
-};
+balanceInput.oninput = () => balanceInput.setCustomValidity("");
 byId("openBalanceModal").onclick = () => {
-  balanceEdited = false;
   balanceInput.setCustomValidity("");
-  balanceInput.value = String(Math.ceil(balance / 100));
+  balanceInput.value = editable(state.balance);
   balanceModal.showModal();
   balanceInput.select();
 };
 byId("cancelBalance").onclick = () => balanceModal.close();
 byId("balanceForm").onsubmit = event => {
   event.preventDefault();
-  if (!balanceEdited) return balanceModal.close();
   const cents = readMoney(balanceInput);
   if (!balanceInput.reportValidity()) return;
-  balance = cents;
-  finish("Saldo atualizado");
+  commit("Saldo atualizado", next => { next.balance = cents; });
 };
 
 function saveExpense(alreadyPaid) {
   const cents = readMoney(byId("amount"));
   if (!byId("editor").reportValidity()) return;
-  const item = editing ?? {reference: monthKey(month), icon: "receipt", payment: null};
-  item.name = byId("description").value.trim();
-  item.cents = cents;
-  item.confirmed = cents !== null && byId("confirmed").checked;
-  item.due = picker.value;
-  if (!editing) expenses.push(item);
-  if (alreadyPaid && item.confirmed) pay(item, 0);
-  else finish("Despesa salva");
+  const fields = {
+    name: byId("description").value.trim(),
+    cents,
+    confirmed: cents !== null && byId("confirmed").checked,
+    due: picker.value
+  };
+  const settle = alreadyPaid && fields.confirmed;
+  const message = settle ? fields.name + " · Quitada sem novo desconto" : "Despesa salva";
+  commit(message, next => {
+    let item = editing && findExpense(next, editing.id);
+    if (!item) {
+      item = {id: newId(), reference: monthKey(month), icon: "receipt", payment: null};
+      next.expenses.push(item);
+    }
+    Object.assign(item, fields);
+    if (settle) applyPayment(next, item, 0);
+  });
+}
+
+function undoPayment({id}) {
+  commit("Pagamento desfeito", next => {
+    const item = findExpense(next, id);
+    if (!item?.payment) return;
+    next.balance += item.payment.debit;
+    item.payment = null;
+  });
 }
 
 byId("editor").onsubmit = event => {
   event.preventDefault();
-  if (editing?.payment) {
-    balance += editing.payment.debit;
-    editing.payment = null;
-    finish("Pagamento desfeito");
-  } else saveExpense(false);
+  if (editing?.payment) undoPayment(editing);
+  else saveExpense(false);
 };
 byId("amount").oninput = syncFields;
 byId("kindField").onchange = syncFields;
@@ -259,5 +356,60 @@ for (const button of document.querySelectorAll("[data-step]")) {
     render();
   };
 }
-window.addEventListener("focus", render);
+
+function download(file) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = file.name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
+
+// No iPhone, a folha de compartilhamento oferece "Salvar em Arquivos". O destino é escolha da pessoa.
+byId("exportData").onclick = async () => {
+  const copy = {...state, lastExport: today()};
+  const text = unreadable ? savedText ?? "" : serializeState(copy);
+  const name = "ac-sistema-backup-" + today() + ".json";
+  const file = new File([text], name, {type: "application/json"});
+  const data = {files: [file]};
+  try {
+    if (navigator.share && navigator.canShare?.(data)) await navigator.share(data);
+    else download(file);
+  } catch (error) {
+    if (error.name !== "AbortError") alert("Não foi possível exportar o backup.");
+    return;
+  }
+  if (!unreadable) commit("Backup exportado", next => { next.lastExport = copy.lastExport; });
+};
+
+byId("importData").onclick = () => byId("backupFile").click();
+byId("backupFile").onchange = async event => {
+  const [file] = event.target.files;
+  if (!file) return;
+  let restored;
+  try {
+    restored = parseState(await file.text());
+  } catch {
+    alert("Este arquivo não é um backup válido. Nada foi alterado.");
+    return;
+  } finally {
+    event.target.value = "";
+  }
+  const question = "Backup com " + restored.expenses.length + " despesas e saldo de " +
+    available(restored.balance) + ". Substituir tudo o que está neste aparelho?";
+  if (!confirm(question) || !write(restored)) return;
+  state = restored;
+  unreadable = false;
+  finish("Backup restaurado");
+};
+
+function refresh() {
+  if (!document.querySelector("dialog[open]") && changedElsewhere()) load();
+  render();
+}
+
+if (!demo) navigator.storage?.persist?.();
+window.addEventListener("focus", refresh);
+window.addEventListener("storage", refresh);
+load();
 render();

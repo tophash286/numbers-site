@@ -44,7 +44,7 @@ body {
 main, .toolbar { grid-area: 2 / 1; }
 
 main {
-  --nav-clearance: calc(80px + var(--edge-bottom));
+  --nav-clearance: calc(72px + var(--edge-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--bg-device);
@@ -211,18 +211,8 @@ button:disabled { cursor: default; opacity: .5; }
   border-radius: 16px;
 }
 
-.options { width: 44px; align-self: stretch; color: var(--text-secondary); }
+.options { display: grid; place-items: center; flex-shrink: 0; width: 44px; align-self: stretch; color: var(--text-secondary); }
 .options:hover { color: white; }
-
-.bill-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
 
 .bill-info {
   min-width: 0;
@@ -238,6 +228,9 @@ button:disabled { cursor: default; opacity: .5; }
   font-weight: 500;
   color: var(--text-primary);
 }
+
+.bill-icons { display: flex; flex-shrink: 0; gap: 6px; margin-left: auto; color: var(--text-secondary); }
+.bill-icons svg { width: 17px; height: 17px; }
 
 .badge {
   padding: 2px 7px;
@@ -271,9 +264,15 @@ button:disabled { cursor: default; opacity: .5; }
   color: #6ee7b7;
 }
 
+/* A largura mínima alinha o "…" entre as linhas até 9.999 €. */
 .bill-amount {
-  margin-left: auto;
-  max-width: 43%;
+  flex-shrink: 0;
+  align-self: center;
+  min-width: 58px;
+  max-width: 34%;
+  padding-right: 15px;
+  box-sizing: content-box;
+  text-align: right;
   overflow-wrap: anywhere;
   font-size: 15px;
   font-weight: 600;
@@ -307,7 +306,7 @@ progress::-moz-progress-bar { background: var(--fill); border-radius: 8px; }
   grid-template-columns: 1fr 1fr 64px 1fr 1fr;
   align-items: center;
   justify-items: center;
-  height: calc(56px + var(--edge-bottom));
+  height: calc(48px + var(--edge-bottom));
   padding: 0 8px var(--edge-bottom);
   background: rgba(13, 18, 31, 0.92);
   backdrop-filter: blur(18px);
@@ -569,6 +568,16 @@ form { display: grid; gap: 14px; }
 .chart-months strong { overflow-wrap: anywhere; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
 .chart-hint { margin-top: 8px; font-size: 12px; }
 
+/* Menu da despesa */
+#rowMenu { width: 270px; margin: 0; inset: auto; padding: 0; border-radius: 16px; }
+#rowMenu::backdrop { background: rgba(5, 8, 15, .35); backdrop-filter: none; }
+.row-menu { display: grid; gap: 2px; padding: 6px; }
+.row-menu h2 { overflow: hidden; padding: 8px 12px 4px; color: var(--text-secondary); font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.row-menu p { padding: 0 12px 4px; font-size: 12px; }
+.row-menu button { min-height: 44px; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 500; text-align: left; }
+.row-menu button:hover { background: rgba(255, 255, 255, 0.08); }
+.row-menu .danger { color: #fca5a5; }
+
 /* Telas pequenas */
 @media (max-height: 600px) {
   :root { --edge-bottom: max(8px, env(safe-area-inset-bottom)); }
@@ -578,7 +587,6 @@ form { display: grid; gap: 14px; }
 @media (max-width: 370px) {
   .top, main { padding-inline: 10px; }
   .action { gap: 7px; padding-left: 8px; }
-  .bill-icon { width: 32px; height: 32px; }
   .filter-chip, .summary-label { font-size: 10px; }
   .forecast { font-size: 11px; }
   .chart-column { font-size: 9px; }

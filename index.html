@@ -7,13 +7,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="referrer" content="no-referrer">
   <title>Despesas · AC Sistema</title>
-  <link rel="stylesheet" href="style.css?v=0.3.2">
-  <script defer src="finance.js?v=0.3.2"></script>
-  <script defer src="recurrence.js?v=0.3.2"></script>
-  <script defer src="storage.js?v=0.3.2"></script>
-  <script defer src="navigation.js?v=0.3.2"></script>
-  <script defer src="app.js?v=0.3.2"></script>
-  <script defer src="update.js?v=0.3.2"></script>
+  <link rel="stylesheet" href="style.css?v=0.3.3">
+  <script defer src="finance.js?v=0.3.3"></script>
+  <script defer src="recurrence.js?v=0.3.3"></script>
+  <script defer src="storage.js?v=0.3.3"></script>
+  <script defer src="navigation.js?v=0.3.3"></script>
+  <script defer src="app.js?v=0.3.3"></script>
+  <script defer src="update.js?v=0.3.3"></script>
 </head>
 <body>
   <svg class="symbols" width="0" height="0" aria-hidden="true">
@@ -67,6 +67,7 @@
   </header>
   <main id="dashboard">
     <div role="status"><button class="update-notice" id="updateNotice" hidden></button></div>
+    <button class="update-notice" id="backupNotice" hidden></button>
     <section id="pendingSection" aria-labelledby="pendingTitle">
       <h3 class="section-title"><span id="pendingTitle">Pendentes</span> (<span id="pendingCount">0</span>)</h3>
       <div class="bill-list" id="pending"></div>
@@ -82,7 +83,7 @@
     <footer>
       <p id="backupStatus"></p>
       <p id="demoNote" hidden>Dados fictícios · Recarregar apaga as alterações.</p>
-      <p id="version">Versão 0.3.2 · Os dados ficam só neste aparelho.</p>
+      <p id="version">Versão 0.3.3 · Os dados ficam só neste aparelho.</p>
     </footer>
   </main>
   <div class="toolbar">

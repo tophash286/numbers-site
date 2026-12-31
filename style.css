@@ -167,6 +167,7 @@ button:disabled { cursor: default; opacity: .5; }
   font-size: 13px;
   font-weight: 600;
 }
+#backupNotice { border-color: rgba(252, 211, 77, 0.5); background: rgba(180, 83, 9, 0.25); }
 .empty-state {
   background: rgba(21, 28, 46, 0.45);
   border: 1px dashed var(--border-highlight);

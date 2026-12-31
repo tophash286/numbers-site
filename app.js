@@ -226,6 +226,12 @@ function renderBackup() {
     ? "Os dados gravados não puderam ser lidos. Restaure um backup em Mais opções."
     : last + (due ? " Exporte uma cópia em Mais opções." : "");
   status.hidden = demo;
+  // O rodapé fica depois da lista. No topo, o aviso é visto ao abrir e já exporta.
+  const notice = byId("backupNotice");
+  const days = Math.round((Date.parse(today()) - Date.parse(state.lastExport)) / 86400000);
+  notice.hidden = demo || unreadable || !due;
+  notice.textContent = (state.lastExport ? "Último backup há " + days + " dias" : "Nenhum backup ainda") +
+    " · Toque para exportar";
   status.classList.toggle("alert", due || unreadable);
   byId("more").classList.toggle("alert", !demo && (due || unreadable));
 }
@@ -466,7 +472,7 @@ function download(file) {
 }
 
 // No iPhone, a folha de compartilhamento oferece "Salvar em Arquivos". O destino é escolha da pessoa.
-byId("exportData").onclick = async () => {
+async function exportBackup() {
   const copy = {...state, lastExport: today()};
   const text = unreadable ? savedText ?? "" : serializeState(copy);
   const name = "ac-sistema-backup-" + today() + ".json";
@@ -480,6 +486,14 @@ byId("exportData").onclick = async () => {
     return;
   }
   if (!unreadable) commit("Backup exportado", next => { next.lastExport = copy.lastExport; });
+}
+byId("exportData").onclick = exportBackup;
+byId("backupNotice").onclick = async event => {
+  // Um toque duplo não pode abrir duas exportações.
+  const notice = event.currentTarget;
+  notice.disabled = true;
+  await exportBackup();
+  notice.disabled = false;
 };
 
 byId("importData").onclick = () => byId("backupFile").click();

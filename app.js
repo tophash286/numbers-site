@@ -26,7 +26,7 @@ let filter = null;
 
 const newId = () => Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
 
-// O saldo do exemplo já reflete as três despesas quitadas.
+// O saldo do exemplo já reflete as três despesas pagas.
 function example(name, icon, cents, day, confirmed = true, paid = false) {
   const reference = monthKey(month);
   const due = reference + "-" + pad(day);
@@ -133,10 +133,10 @@ function renderBudgets({categories}) {
 }
 
 function statusOf(item) {
-  if (item.payment) return ["success", "Quitada"];
+  if (item.payment) return ["success", "Paga"];
   const note = item.cents === null ? "Sem valor" : "";
   const date = !item.due ? "Sem vencimento"
-    : item.duePredicted ? "Previsto para " + item.due.slice(8) + "/" + item.due.slice(5, 7)
+    : item.duePredicted ? "Estimado para " + item.due.slice(8) + "/" + item.due.slice(5, 7)
     : dueText(item.due, today());
   const tone = isLate(item, today()) ? "danger"
     : item.cents === null ? "missing" : item.confirmed ? "warning" : "neutral";
@@ -165,9 +165,9 @@ function renderRow(item) {
   const badge = row.querySelector(".badge");
   badge.classList.add("badge-" + tone);
   badge.textContent = label;
-  // Só um valor confirmado pode ser pago. Sem confirmação, o toque abre a fatura.
+  // Só um valor confirmado pode ser pago. Sem confirmação, o toque abre o valor.
   const canPay = !item.payment && item.confirmed;
-  action.title = canPay ? "Registrar pagamento" : item.payment ? "Ver detalhes" : "Confirmar fatura";
+  action.title = canPay ? "Registrar pagamento" : item.payment ? "Ver detalhes" : "Confirmar valor";
   action.setAttribute("aria-label", [action.title, item.name, money(item.cents), kind?.[1],
     item.series && "Mensal", label].filter(Boolean).join(", "));
   row.onclick = event => {
@@ -214,7 +214,7 @@ function render() {
     if (list.length) continue;
     const message = document.createElement("p");
     message.className = "empty-state";
-    message.textContent = id === "paid" ? "Nenhuma despesa quitada."
+    message.textContent = id === "paid" ? "Nenhuma despesa paga."
       : filter === "late" ? "Tudo em dia! Nenhuma despesa atrasada."
       : state.expenses.length ? "Nenhuma despesa pendente." : "Toque em + para incluir a primeira despesa.";
     byId(id).append(message);
@@ -275,7 +275,7 @@ function syncFields() {
   byId("amount").setCustomValidity("");
   syncRepeat(hasValue);
   byId("save").textContent = editing?.payment ? "Desfazer pagamento"
-    : editing && !editing.confirmed && hasValue && byId("confirmed").checked ? "Confirmar fatura" : "Salvar";
+    : editing && !editing.confirmed && hasValue && byId("confirmed").checked ? "Confirmar valor" : "Salvar";
 }
 
 // Diz se salvar cria ou altera a série, além da despesa aberta.
@@ -321,7 +321,7 @@ function openEditor(item, confirming = false, details = false) {
   editing = item;
   showsDetails = details;
   const payment = item?.payment;
-  byId("title").textContent = payment ? "Despesa quitada" : !item ? "Nova despesa"
+  byId("title").textContent = payment ? "Despesa paga" : !item ? "Nova despesa"
     : details ? "Nome e repetição" : "Valor e vencimento";
   // O campo oculto não informa a despesa nem o valor. A linha abaixo do título informa.
   byId("reference").textContent = [item ? item.name : "Referência", details && money(item.cents),
@@ -392,7 +392,7 @@ function saveExpense() {
   // Quem só corrige a estimativa não confirma a data prevista.
   fields.duePredicted = !!editing?.duePredicted && !fields.confirmed && fields.due === editing.due;
   const confirms = !!editing && !editing.confirmed && fields.confirmed;
-  const message = confirms ? fields.name + " · Fatura confirmada" : "Despesa salva";
+  const message = confirms ? fields.name + " · Valor confirmado" : "Despesa salva";
   const saved = commit(message, next => {
     let item = editing && takeExpense(next, editing);
     if (!item) {
@@ -402,13 +402,13 @@ function saveExpense() {
     Object.assign(item, fields);
     if (repeats) startSeries(next, item, byId("fixed").checked, newId());
   });
-  // Impede que um toque duplo em Confirmar fatura pague a linha que ficou por baixo.
+  // Impede que um toque duplo em Confirmar valor pague a linha que ficou por baixo.
   if (saved && confirms) lockUntil = Date.now() + 450;
 }
 
 // Para quando o saldo já reflete o pagamento.
 function settle(target) {
-  commit(target.name + " · Quitada sem novo desconto", next => {
+  commit(target.name + " · Paga, sem novo desconto", next => {
     const item = takeExpense(next, target);
     if (item && !item.payment && item.confirmed) applyPayment(next, item, 0);
   });
@@ -481,7 +481,7 @@ function openRowMenu(item, button) {
 rowMenu.onclick = event => { if (event.target === rowMenu) closeRowMenu(); };
 window.addEventListener("resize", closeRowMenu);
 
-// A exclusão não altera o saldo. Uma despesa quitada precisa antes ter o pagamento desfeito.
+// A exclusão não altera o saldo. Uma despesa paga precisa antes ter o pagamento desfeito.
 function openRemoval(item) {
   editing = item;
   const {name, series} = item;
@@ -490,7 +490,7 @@ function openRemoval(item) {
   byId("removeNote").textContent = "O saldo não muda. Não é possível recuperar pelo aplicativo." +
     (series ? " Os meses anteriores ficam." : "") +
     (kept ? " Pagamentos já feitos em meses seguintes também ficam: " + kept + "." : "");
-  byId("removeOne").textContent = series ? "Excluir apenas esta ocorrência" : "Excluir";
+  byId("removeOne").textContent = series ? "Excluir só este mês" : "Excluir";
   byId("removeAll").hidden = !series;
   removeModal.showModal();
 }
@@ -537,7 +537,7 @@ function download(file) {
 async function exportBackup() {
   const copy = {...state, lastExport: today()};
   const text = unreadable ? savedText ?? "" : serializeState(copy);
-  const name = "ac-sistema-backup-" + today() + ".json";
+  const name = "numbers-backup-" + today() + ".json";
   const file = new File([text], name, {type: "application/json"});
   const data = {files: [file]};
   try {

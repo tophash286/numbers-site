@@ -6,16 +6,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="referrer" content="no-referrer">
-  <title>Despesas · AC Sistema</title>
-  <link rel="stylesheet" href="style.css?v=0.3.11">
-  <script defer src="finance.js?v=0.3.11"></script>
-  <script defer src="recurrence.js?v=0.3.11"></script>
-  <script defer src="history.js?v=0.3.11"></script>
-  <script defer src="storage.js?v=0.3.11"></script>
-  <script defer src="navigation.js?v=0.3.11"></script>
-  <script defer src="app.js?v=0.3.11"></script>
-  <script defer src="charts.js?v=0.3.11"></script>
-  <script defer src="update.js?v=0.3.11"></script>
+  <title>Despesas · Numbers</title>
+  <link rel="stylesheet" href="style.css?v=0.3.12">
+  <script defer src="finance.js?v=0.3.12"></script>
+  <script defer src="recurrence.js?v=0.3.12"></script>
+  <script defer src="history.js?v=0.3.12"></script>
+  <script defer src="storage.js?v=0.3.12"></script>
+  <script defer src="navigation.js?v=0.3.12"></script>
+  <script defer src="app.js?v=0.3.12"></script>
+  <script defer src="charts.js?v=0.3.12"></script>
+  <script defer src="update.js?v=0.3.12"></script>
 </head>
 <body>
   <svg class="symbols" width="0" height="0" aria-hidden="true">
@@ -43,19 +43,19 @@
         <span class="summary-val" id="balance" aria-live="polite"></span>
       </button>
       <div class="summary-col">
-        <span class="summary-label">Quitado</span>
+        <span class="summary-label">Pago</span>
         <span class="summary-val" id="paidTotal"></span>
       </div>
       <div class="summary-col">
         <span class="summary-label" id="pendingLabel">Pendente</span>
         <span class="summary-val" id="pendingTotal"></span>
       </div>
-      <p class="forecast">Previsto após pendentes <strong id="forecast" aria-live="polite"></strong><span id="partial" hidden></span><span id="earlier" hidden></span></p>
+      <p class="forecast">Saldo previsto <strong id="forecast" aria-live="polite"></strong><span id="partial" hidden></span><span id="earlier" hidden></span></p>
     </div>
     <div class="filter-bar" role="group" aria-label="Filtrar despesas">
       <button class="filter-chip" data-filter="late" aria-pressed="false"><svg aria-hidden="true"><use href="#late"/></svg>Atrasadas</button>
       <button class="filter-chip" data-filter="pending" aria-pressed="false"><svg aria-hidden="true"><use href="#clock"/></svg>Pendentes</button>
-      <button class="filter-chip" data-filter="paid" aria-pressed="false"><svg aria-hidden="true"><use href="#check"/></svg>Quitadas</button>
+      <button class="filter-chip" data-filter="paid" aria-pressed="false"><svg aria-hidden="true"><use href="#check"/></svg>Pagas</button>
       <button class="filter-chip" id="budgetFilter" disabled title="Em breve"><svg aria-hidden="true"><use href="#gauge"/></svg>Orçamentos</button>
     </div>
     <nav class="month-selector" aria-label="Mês de referência">
@@ -72,7 +72,7 @@
       <div class="bill-list" id="pending"></div>
     </section>
     <section id="paidSection" aria-labelledby="paidTitle">
-      <h3 class="section-title"><span id="paidTitle">Quitadas</span> (<span id="paidCount">0</span>)</h3>
+      <h3 class="section-title"><span id="paidTitle">Pagas</span> (<span id="paidCount">0</span>)</h3>
       <div class="bill-list" id="paid"></div>
     </section>
     <section id="budgetPanel" aria-labelledby="budgetTitle" hidden>
@@ -84,8 +84,8 @@
     </footer>
   </main>
   <main class="charts" id="charts" aria-labelledby="chartsTitle" hidden>
-    <h2 class="modal-title" id="chartsTitle">Contas que oscilam</h2>
-    <p class="empty-state" id="chartsEmpty">Nenhuma conta que muda de valor. Cadastre uma despesa com “Repetir mensalmente” e deixe “Manter o mesmo valor” desmarcado.</p>
+    <h2 class="modal-title" id="chartsTitle">Despesas que variam</h2>
+    <p class="empty-state" id="chartsEmpty">Nenhuma despesa que muda de valor. Cadastre uma despesa com “Repetir mensalmente” e deixe “Manter o mesmo valor” desmarcado.</p>
     <div id="chartsContent" hidden>
       <label class="input-group">Despesa
         <select id="chartExpense"></select>
@@ -169,7 +169,7 @@
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-secondary" id="cancelBalance">Cancelar</button>
-        <button class="btn-primary">Guardar</button>
+        <button class="btn-primary">Salvar</button>
       </div>
     </form>
   </dialog>
@@ -201,7 +201,7 @@
       <fieldset class="choices" id="scopeField">
         <legend>Aplicar a alteração</legend>
         <label><input type="radio" name="scope" id="onlyThis" checked>Só este mês</label>
-        <label><input type="radio" name="scope" id="following">Deste em diante</label>
+        <label><input type="radio" name="scope" id="following">Deste mês em diante</label>
       </fieldset>
       <div class="repeat" id="repeatField">
         <label id="repeatLabel"><input type="checkbox" id="repeat">Repetir mensalmente</label>
@@ -228,8 +228,8 @@
     </div>
   </dialog>
   <dialog id="aboutModal" aria-labelledby="aboutTitle">
-    <h2 class="modal-title" id="aboutTitle">AC Sistema</h2>
-    <p id="version">Versão 0.3.11</p>
+    <h2 class="modal-title" id="aboutTitle">Numbers</h2>
+    <p id="version">Versão 0.3.12</p>
     <p>Os dados ficam só neste aparelho.</p>
     <p id="lastBackup"></p>
     <button type="button" class="btn-secondary" id="closeAbout" autofocus>Fechar</button>
@@ -238,7 +238,7 @@
     <h2 class="modal-title" id="removeTitle"></h2>
     <p id="removeNote"></p>
     <button type="button" class="btn-danger" id="removeOne"></button>
-    <button type="button" class="btn-danger" id="removeAll">Excluir esta e as próximas</button>
+    <button type="button" class="btn-danger" id="removeAll">Excluir deste mês em diante</button>
     <button type="button" class="btn-secondary" id="cancelRemove" autofocus>Cancelar</button>
   </dialog>
 </body>

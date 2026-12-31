@@ -27,6 +27,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Tocar duas vezes não amplia a tela. A pinça continua. Vale em cada elemento, porque uma área com rolagem não herda a regra. */
+*, ::backdrop { touch-action: manipulation; }
+
 body {
   font-family: Inter, -apple-system, "Segoe UI", sans-serif;
   background: #05080f;
@@ -308,10 +311,9 @@ progress::-moz-progress-bar { background: var(--fill); border-radius: 8px; }
 /* Barra inferior, menu e avisos */
 .toolbar { position: relative; align-self: end; z-index: 1; }
 .bottom-nav {
-  display: grid;
-  grid-template-columns: 1fr 1fr 64px 1fr 1fr;
+  display: flex;
+  justify-content: space-around;
   align-items: center;
-  justify-items: center;
   height: calc(48px + var(--edge-bottom));
   padding: 0 8px var(--edge-bottom);
   background: rgba(13, 18, 31, 0.92);
@@ -322,6 +324,7 @@ progress::-moz-progress-bar { background: var(--fill); border-radius: 8px; }
 }
 .nav-item { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--text-secondary); }
 .nav-item[aria-current] { color: #60a5fa; background: rgba(59, 130, 246, 0.16); }
+/* A margem repete a folga de 12 px entre o desenho e a borda dos outros botões. Assim, o espaço visível é igual. */
 .fab-add {
   position: relative;
   top: -10px;
@@ -329,6 +332,7 @@ progress::-moz-progress-bar { background: var(--fill); border-radius: 8px; }
   place-items: center;
   width: 50px;
   height: 50px;
+  margin-inline: 12px;
   border-radius: 16px;
   color: #fff;
   background: linear-gradient(145deg, #60a5fa 0%, #3b82f6 38%, #1d4ed8 100%);
@@ -555,7 +559,10 @@ form { display: grid; gap: 14px; }
 .chart-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-subtle); text-align: center; }
 .chart-stats dt { color: var(--text-secondary); font-size: 11px; }
 .chart-stats dd { font-size: 15px; font-weight: 600; }
-.past-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.past-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+/* Sem isto, o iPhone dá ao campo de mês uma largura própria, que passa da caixa. */
+#pastMonth { -webkit-appearance: none; appearance: none; }
+#pastMonth::-webkit-date-and-time-value { text-align: left; }
 #pastNote.alert { color: #fcd34d; }
 .chart-months { display: grid; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: 16px; background: var(--bg-surface); }
 .chart-months button { display: grid; grid-template-columns: minmax(0, 1fr) auto 84px; gap: 8px; align-items: center; min-height: 44px; padding: 8px 14px; font-size: 14px; text-align: left; }

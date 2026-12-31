@@ -7,16 +7,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="referrer" content="no-referrer">
   <title>Despesas · Numbers</title>
-  <link rel="stylesheet" href="style.css?v=0.3.14">
-  <script defer src="finance.js?v=0.3.14"></script>
-  <script defer src="recurrence.js?v=0.3.14"></script>
-  <script defer src="history.js?v=0.3.14"></script>
-  <script defer src="storage.js?v=0.3.14"></script>
-  <script defer src="copies.js?v=0.3.14"></script>
-  <script defer src="navigation.js?v=0.3.14"></script>
-  <script defer src="app.js?v=0.3.14"></script>
-  <script defer src="charts.js?v=0.3.14"></script>
-  <script defer src="update.js?v=0.3.14"></script>
+  <link rel="stylesheet" href="style.css?v=0.3.15">
+  <script defer src="finance.js?v=0.3.15"></script>
+  <script defer src="recurrence.js?v=0.3.15"></script>
+  <script defer src="history.js?v=0.3.15"></script>
+  <script defer src="storage.js?v=0.3.15"></script>
+  <script defer src="copies.js?v=0.3.15"></script>
+  <script defer src="navigation.js?v=0.3.15"></script>
+  <script defer src="app.js?v=0.3.15"></script>
+  <script defer src="charts.js?v=0.3.15"></script>
+  <script defer src="update.js?v=0.3.15"></script>
 </head>
 <body>
   <svg class="symbols" width="0" height="0" aria-hidden="true">
@@ -85,7 +85,7 @@
     </footer>
   </main>
   <main class="charts" id="charts" aria-labelledby="chartsTitle" hidden>
-    <h2 class="modal-title" id="chartsTitle">Despesas que variam</h2>
+    <h2 class="modal-title" id="chartsTitle">Histórico</h2>
     <p class="empty-state" id="chartsEmpty">Nenhuma despesa que muda de valor. Cadastre uma despesa com “Repetir mensalmente” e deixe “Manter o mesmo valor” desmarcado.</p>
     <div id="chartsContent" hidden>
       <label class="input-group">Despesa
@@ -231,7 +231,7 @@
   </dialog>
   <dialog id="aboutModal" aria-labelledby="aboutTitle">
     <h2 class="modal-title" id="aboutTitle">Numbers</h2>
-    <p id="version">Versão 0.3.14</p>
+    <p id="version">Versão 0.3.15</p>
     <p>Os dados ficam só neste aparelho.</p>
     <p id="lastBackup"></p>
     <button type="button" class="btn-secondary" id="closeAbout" autofocus>Fechar</button>

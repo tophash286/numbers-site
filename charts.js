@@ -1,6 +1,6 @@
 "use strict";
 
-// Tela Gráficos. Usa as funções de app.js e as regras de history.js.
+// Tela Histórico, aberta pelo botão Gráficos. Usa as funções de app.js e as regras de history.js.
 const chartsScreen = byId("charts");
 const pastMonth = byId("pastMonth");
 const pastAmount = byId("pastAmount");

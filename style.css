@@ -389,11 +389,18 @@ progress::-moz-progress-bar { background: var(--fill); border-radius: 8px; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 /* Diálogos */
+/* As janelas abrem no topo. O teclado do iPhone cobre a tela sem mudar o dvh,
+   por isso navigation.js informa a parte visível em --view-top e --view-height. */
 dialog {
-  margin: auto;
+  --gap: calc(12px + env(safe-area-inset-top));
+  top: var(--view-top, 0px);
+  bottom: auto;
+  margin: var(--gap) auto 0;
   width: min(400px, calc(100% - 32px));
-  max-height: 95dvh;
+  max-height: calc(var(--view-height, 100dvh) - var(--gap) - 12px);
+  overflow-y: auto;
   overscroll-behavior: contain;
+  scroll-padding: 40px 0 90px;
   padding: 22px 20px 20px;
   border: 1px solid rgba(255, 255, 255, 0.11);
   border-radius: 24px;
@@ -480,10 +487,17 @@ form { display: grid; gap: 14px; }
 .calendar:focus-within { outline: 2px solid #4285ff; border-radius: 10px; }
 #picker { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer; padding: 0; }
 
+/* Cancelar e Salvar ficam à vista mesmo quando os campos rolam. A folga de baixo é da faixa, não da janela. */
+dialog:has(.modal-actions) { padding-bottom: 0; }
 .modal-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
   display: flex;
   gap: 10px;
-  margin-top: 6px;
+  margin: -6px -20px 0;
+  padding: 12px 20px 20px;
+  background: #161e31;
 }
 
 .btn-primary {
@@ -583,8 +597,7 @@ form { display: grid; gap: 14px; }
 #rowMenu { width: 270px; margin: 0; inset: auto; padding: 0; border-radius: 16px; }
 #rowMenu::backdrop { background: rgba(5, 8, 15, .35); backdrop-filter: none; }
 .row-menu { display: grid; gap: 2px; padding: 6px; }
-.row-menu h2 { overflow: hidden; padding: 8px 12px 4px; color: var(--text-secondary); font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.row-menu p { padding: 0 12px 4px; font-size: 12px; }
+.row-menu p { padding: 8px 12px 4px; font-size: 12px; }
 .row-menu button { min-height: 44px; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 500; text-align: left; }
 .row-menu button:hover { background: rgba(255, 255, 255, 0.08); }
 .row-menu .danger { color: #fca5a5; }

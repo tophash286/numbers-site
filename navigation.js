@@ -22,6 +22,23 @@
   document.getElementById("closeAbout").onclick = () => about.close();
   // O item do menu já está oculto, então o foco volta ao botão que abriu o menu.
   about.addEventListener("close", () => more.focus());
+  // Com o teclado aberto, o iPhone encolhe ou desloca só a parte visível.
+  // As janelas acompanham essa parte, e o campo em uso continua à vista.
+  const view = window.visualViewport;
+  function fitDialogs() {
+    // Com a tela ampliada pelos dedos, a parte visível não diz nada sobre o teclado.
+    if (view.scale > 1.01) return;
+    const {style} = document.documentElement;
+    style.setProperty("--view-top", Math.max(0, view.offsetTop) + "px");
+    style.setProperty("--view-height", view.height + "px");
+  }
+  view?.addEventListener("scroll", fitDialogs);
+  view?.addEventListener("resize", () => {
+    fitDialogs();
+    const field = document.activeElement;
+    if (field?.matches("dialog input")) field.scrollIntoView({block: "nearest"});
+  });
+
   document.getElementById("homeTab").onclick = () => { document.querySelector("main").scrollTop = 0; };
 
   // Deslizar para a esquerda abre o próximo mês. Para a direita, o anterior.

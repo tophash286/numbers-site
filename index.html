@@ -7,16 +7,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="referrer" content="no-referrer">
   <title>Despesas · Numbers</title>
-  <link rel="stylesheet" href="style.css?v=0.3.16">
-  <script defer src="finance.js?v=0.3.16"></script>
-  <script defer src="recurrence.js?v=0.3.16"></script>
-  <script defer src="history.js?v=0.3.16"></script>
-  <script defer src="storage.js?v=0.3.16"></script>
-  <script defer src="copies.js?v=0.3.16"></script>
-  <script defer src="navigation.js?v=0.3.16"></script>
-  <script defer src="app.js?v=0.3.16"></script>
-  <script defer src="charts.js?v=0.3.16"></script>
-  <script defer src="update.js?v=0.3.16"></script>
+  <link rel="stylesheet" href="style.css?v=0.3.17">
+  <script defer src="finance.js?v=0.3.17"></script>
+  <script defer src="recurrence.js?v=0.3.17"></script>
+  <script defer src="history.js?v=0.3.17"></script>
+  <script defer src="storage.js?v=0.3.17"></script>
+  <script defer src="copies.js?v=0.3.17"></script>
+  <script defer src="navigation.js?v=0.3.17"></script>
+  <script defer src="app.js?v=0.3.17"></script>
+  <script defer src="charts.js?v=0.3.17"></script>
+  <script defer src="update.js?v=0.3.17"></script>
 </head>
 <body>
   <svg class="symbols" width="0" height="0" aria-hidden="true">
@@ -86,7 +86,7 @@
     <h2 class="modal-title" id="chartsTitle">Histórico</h2>
     <p class="empty-state" id="chartsEmpty">Nenhuma despesa que muda de valor. Cadastre uma despesa com “Repetir mensalmente” e deixe “Manter o mesmo valor” desmarcado.</p>
     <div id="chartsContent" hidden>
-      <label class="input-group">Despesa
+      <label class="input-group"><span class="visually-hidden">Despesa</span>
         <select id="chartExpense"></select>
       </label>
       <section class="chart-card" aria-label="Valor por mês">
@@ -157,9 +157,9 @@
   </template>
   <dialog id="balanceModal" aria-labelledby="balanceTitle">
     <form id="balanceForm">
-      <h2 class="modal-title" id="balanceTitle">Ajustar Saldo Atual</h2>
+      <h2 class="modal-title" id="balanceTitle">Ajustar saldo atual (€)</h2>
       <div class="input-group">
-        <label for="newBalanceInput">Novo valor (€)</label>
+        <label class="visually-hidden" for="newBalanceInput">Novo valor (€)</label>
         <div class="stepper-row">
           <button type="button" class="stepper-btn" data-balance-step="-1000" aria-label="Diminuir 10 euros">−</button>
           <input id="newBalanceInput" inputmode="decimal" required autofocus placeholder="Ex. 1.850,50">
@@ -183,7 +183,7 @@
         <input id="amount" inputmode="decimal" placeholder="Opcional">
       </label>
       <fieldset class="choices" id="kindField">
-        <legend>Valor da despesa</legend>
+        <legend class="visually-hidden">Valor da despesa</legend>
         <label><input type="radio" name="kind" id="confirmed" value="confirmed" checked>Confirmado</label>
         <label><input type="radio" name="kind" id="estimate" value="estimate">Estimado</label>
       </fieldset>
@@ -198,7 +198,7 @@
         </div>
       </div>
       <fieldset class="choices" id="scopeField">
-        <legend>Aplicar a alteração</legend>
+        <legend class="visually-hidden">Aplicar a alteração</legend>
         <label><input type="radio" name="scope" id="onlyThis" checked>Só este mês</label>
         <label><input type="radio" name="scope" id="following">Deste mês em diante</label>
       </fieldset>
@@ -216,7 +216,7 @@
   </dialog>
   <dialog id="rowMenu" aria-labelledby="rowMenuTitle">
     <div class="row-menu">
-      <h2 id="rowMenuTitle"></h2>
+      <h2 class="visually-hidden" id="rowMenuTitle"></h2>
       <p id="rowMenuFacts"></p>
       <button id="menuAlready">Já pago, sem descontar do saldo</button>
       <button id="menuBill">Valor e vencimento</button>
@@ -228,7 +228,7 @@
   </dialog>
   <dialog id="aboutModal" aria-labelledby="aboutTitle">
     <h2 class="modal-title" id="aboutTitle">Numbers</h2>
-    <p id="version">Versão 0.3.16</p>
+    <p id="version">Versão 0.3.17</p>
     <p>Os dados ficam só neste aparelho.</p>
     <p id="lastBackup"></p>
     <button type="button" class="btn-secondary" id="closeAbout" autofocus>Fechar</button>

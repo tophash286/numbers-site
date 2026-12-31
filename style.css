@@ -114,7 +114,8 @@ footer {
   font-size: 12px;
 }
 .forecast strong { color: var(--text-primary); font-variant-numeric: tabular-nums; }
-#partial { color: #fcd34d; }
+#partial, #earlier { color: #fcd34d; }
+#earlier:not([hidden]) { display: block; }
 
 .filter-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 18px 0 16px; }
 .filter-chip {

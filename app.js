@@ -176,14 +176,18 @@ function render() {
     heading.textContent = title[0].toUpperCase() + title.slice(1);
   }
   const reference = monthKey(month);
-  const summary = monthlyExpenses(expensesIn(state, reference), reference, state.balance);
+  const summary = monthlyExpenses(expensesUntil(state, reference), reference, state.balance);
   byId("balance").textContent = available(state.balance);
   byId("paidTotal").textContent = money(summary.paidTotal);
   byId("pendingTotal").textContent = money(summary.pendingTotal);
   byId("pendingLabel").textContent = summary.partial ? "Pendente parcial" : "Pendente";
   byId("forecast").textContent = available(summary.forecast);
-  byId("partial").hidden = !summary.partial;
-  byId("partial").textContent = " · " + summary.missing + " sem valor";
+  const {earlierTotal} = summary;
+  const missing = summary.missing + summary.earlierMissing;
+  byId("earlier").hidden = !earlierTotal;
+  byId("earlier").textContent = "Já desconta " + money(earlierTotal) + " de meses anteriores";
+  byId("partial").hidden = !missing;
+  byId("partial").textContent = " · " + missing + " sem valor";
   byId("budgetPanel").hidden = !demo || !!filter;
   if (demo) renderBudgets(monthlyBudgets(budgets, reference, monthKey(now)));
   const lists = splitExpenses(summary.items, filter, today());

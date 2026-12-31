@@ -39,6 +39,15 @@ function expensesIn(state, reference) {
   return [...saved, ...planned];
 }
 
+// Todos os meses, do mais antigo até o indicado. Inclui os meses das séries que ninguém abriu.
+function expensesUntil(state, reference) {
+  const months = [...state.expenses.map(item => item.reference), ...state.series.map(series => series.start)];
+  const items = [];
+  let current = months.reduce((first, month) => month < first ? month : first, reference);
+  for (; current <= reference; current = addMonths(current, 1)) items.push(...expensesIn(state, current));
+  return items;
+}
+
 // Devolve a despesa gravada. Se ela ainda era só calculada, passa a fazer parte do estado.
 function takeExpense(state, {id, reference}) {
   const saved = state.expenses.find(item => item.id === id);

@@ -18,16 +18,21 @@ function parseCents(value, {allowNegative = false, maxDigits = 9} = {}) {
 }
 
 // Os totais abrangem o mês inteiro. Uma despesa sem valor é contada à parte, nunca como zero.
+// A previsão desconta também o que ficou em aberto nos meses anteriores.
 function monthlyExpenses(expenses, reference, balance) {
   const items = expenses.filter(item => item.reference === reference);
   const sum = list => list.reduce((total, item) => total + (item.cents ?? 0), 0);
   const pending = items.filter(item => !item.payment);
   const pendingTotal = sum(pending);
-  const missing = pending.filter(item => item.cents === null).length;
+  const earlier = expenses.filter(item => !item.payment && item.reference < reference);
+  const earlierTotal = sum(earlier);
+  const withoutValue = list => list.filter(item => item.cents === null).length;
+  const missing = withoutValue(pending);
   return {
-    items, missing, pendingTotal,
+    items, missing, pendingTotal, earlierTotal,
+    earlierMissing: withoutValue(earlier),
     paidTotal: sum(items.filter(item => item.payment)),
-    forecast: balance - pendingTotal,
+    forecast: balance - pendingTotal - earlierTotal,
     partial: missing > 0
   };
 }

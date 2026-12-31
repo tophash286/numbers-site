@@ -155,6 +155,7 @@ function renderRow(item) {
   const action = row.querySelector(".action");
   const options = row.querySelector(".options");
   row.classList.toggle("paid", !!item.payment);
+  row.classList.add("tone-" + tone);
   row.querySelector(".bill-name").textContent = item.name;
   row.querySelector(".bill-amount").textContent = money(item.cents);
   const kind = valueKind(item);

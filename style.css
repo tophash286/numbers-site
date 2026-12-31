@@ -184,9 +184,16 @@ button:disabled { cursor: default; opacity: .5; }
   gap: 10px;
 }
 
+/* O contorno repete a cor do estado. O texto fica na etiqueta. */
+.tone-danger { --tone: 248, 113, 113; }
+.tone-warning { --tone: 245, 158, 11; }
+.tone-neutral { --tone: 129, 140, 248; }
+.tone-missing { --tone: 148, 163, 184; }
+.tone-success { --tone: 16, 185, 129; }
+
 .bill-item {
   background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  border: 1.5px solid rgba(var(--tone), 0.6);
   border-radius: 16px;
   display: flex;
   align-items: stretch;
@@ -197,8 +204,8 @@ button:disabled { cursor: default; opacity: .5; }
 
 .bill-item:hover {
   background-color: var(--bg-surface-hover);
-  border-color: var(--border-highlight);
 }
+.bill-item.paid { border-color: rgba(var(--tone), 0.32); }
 
 .action {
   display: flex;

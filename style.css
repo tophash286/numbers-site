@@ -156,6 +156,17 @@ button:disabled { cursor: default; opacity: .5; }
 }
 #paidSection, #budgetPanel { margin-top: 24px; }
 #pendingSection[hidden] + #paidSection { margin-top: 0; }
+.update-notice {
+  width: 100%;
+  min-height: 44px;
+  margin: 8px 0 4px;
+  padding: 10px 12px;
+  border: 1px solid rgba(147, 197, 253, 0.5);
+  border-radius: 13px;
+  background: rgba(37, 99, 235, 0.25);
+  font-size: 13px;
+  font-weight: 600;
+}
 .empty-state {
   background: rgba(21, 28, 46, 0.45);
   border: 1px dashed var(--border-highlight);

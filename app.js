@@ -233,6 +233,10 @@ function renderBackup() {
 function finish(message) {
   document.querySelector("dialog[open]")?.close();
   render();
+  notify(message);
+}
+
+function notify(message) {
   const toast = byId("toast");
   toast.textContent = message;
   toast.classList.add("show");

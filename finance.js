@@ -17,11 +17,41 @@ function parseCents(value, {allowNegative = false, maxDigits = 9} = {}) {
   return sign ? -cents : cents;
 }
 
+// Os totais abrangem o mês inteiro. Uma despesa sem valor é contada à parte, nunca como zero.
 function monthlyExpenses(expenses, reference, balance) {
   const items = expenses.filter(item => item.reference === reference);
+  const sum = list => list.reduce((total, item) => total + (item.cents ?? 0), 0);
   const pending = items.filter(item => !item.payment);
-  const forecast = pending.reduce((total, item) => item.cents === null ? total : total - item.cents, balance);
-  return {items, forecast, partial: pending.some(item => item.cents === null)};
+  const pendingTotal = sum(pending);
+  const missing = pending.filter(item => item.cents === null).length;
+  return {
+    items, missing, pendingTotal,
+    paidTotal: sum(items.filter(item => item.payment)),
+    forecast: balance - pendingTotal,
+    partial: missing > 0
+  };
+}
+
+const isLate = (item, today) => !item.payment && !!item.due && item.due < today;
+
+// Pendentes por vencimento, sem data ao final. Quitadas pelo pagamento mais recente.
+function splitExpenses(items, filter, today) {
+  const pending = items.filter(item => !item.payment && (filter !== "late" || isLate(item, today)));
+  const paid = items.filter(item => item.payment);
+  pending.sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"));
+  paid.sort((a, b) => b.payment.date.localeCompare(a.payment.date));
+  return {pending: filter === "paid" ? null : pending, paid: !filter || filter === "paid" ? paid : null};
+}
+
+// Texto relativo até sete dias antes ou depois. Fora disso, dia e mês.
+function dueText(due, today) {
+  const days = Math.round((Date.parse(due) - Date.parse(today)) / 86400000);
+  const late = days < 0;
+  const distance = Math.abs(days);
+  if (days === 0) return "Vence hoje";
+  if (distance > 7) return (late ? "Venceu em " : "Vence em ") + due.slice(8) + "/" + due.slice(5, 7);
+  if (distance === 1) return late ? "Venceu ontem" : "Vence amanhã";
+  return (late ? "Venceu há " : "Vence em ") + distance + " dias";
 }
 
 // Dados de demonstração independentes dos pagamentos do painel.

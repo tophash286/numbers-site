@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="referrer" content="no-referrer">
-  <title>Início · AC Sistema</title>
+  <title>Despesas · AC Sistema</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="finance.js"></script>
   <script defer src="storage.js"></script>
@@ -22,78 +22,80 @@
     <symbol id="wifi" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/></symbol>
     <symbol id="phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
     <symbol id="receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-4-2-3 2-3-2-4 2zM9 8h6M9 12h4"/></symbol>
+    <symbol id="late" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3ZM12 9v4M12 17h.01"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4 12 14.01l-3-3"/></symbol>
+    <symbol id="gauge" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 18 0v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM12 14l4-6"/></symbol>
+    <symbol id="wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="chart" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></symbol>
+    <symbol id="history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2"/></symbol>
+    <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10 2h4l.6 2.5 2 .9 2.3-1.3 2 3.5-1.9 1.8v5.2l1.9 1.8-2 3.5-2.3-1.3-2 .9L14 22h-4l-.6-2.5-2-.9-2.3 1.3-2-3.5L5 14.6V9.4L3.1 7.6l2-3.5 2.3 1.3 2-.9Z"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
   </svg>
-  <header class="header">
-    <h1>Agora vai</h1>
-    <button class="add-expense" id="add" data-view="dashboard" aria-label="Nova despesa" title="Nova despesa" aria-haspopup="dialog">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-    </button>
+  <header class="top">
+    <h1 class="visually-hidden">Despesas do mês</h1>
+    <div class="summary-strip">
+      <button class="summary-col" id="openBalanceModal" title="Ajustar saldo" aria-haspopup="dialog">
+        <span class="summary-label">Saldo atual</span>
+        <span class="summary-val" id="balance" aria-live="polite"></span>
+      </button>
+      <div class="summary-col">
+        <span class="summary-label">Quitado</span>
+        <span class="summary-val" id="paidTotal"></span>
+      </div>
+      <div class="summary-col">
+        <span class="summary-label" id="pendingLabel">Pendente</span>
+        <span class="summary-val" id="pendingTotal"></span>
+      </div>
+      <p class="forecast">Previsto após pendentes <strong id="forecast" aria-live="polite"></strong><span id="partial" hidden></span></p>
+    </div>
+    <div class="filter-bar" role="group" aria-label="Filtrar despesas">
+      <button class="filter-chip" data-filter="late" aria-pressed="false"><svg aria-hidden="true"><use href="#late"/></svg>Atrasadas</button>
+      <button class="filter-chip" data-filter="pending" aria-pressed="false"><svg aria-hidden="true"><use href="#clock"/></svg>Pendentes</button>
+      <button class="filter-chip" data-filter="paid" aria-pressed="false"><svg aria-hidden="true"><use href="#check"/></svg>Quitadas</button>
+      <button class="filter-chip" id="budgetFilter" disabled title="Em breve"><svg aria-hidden="true"><use href="#gauge"/></svg>Orçamentos</button>
+    </div>
+    <nav class="month-selector" aria-label="Mês de referência">
+      <button class="month-nav-btn" id="prev" data-step="-1" aria-label="Mês anterior"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+      <h2 class="month-title" id="month" aria-live="polite"></h2>
+      <button class="month-nav-btn" id="next" data-step="1" aria-label="Próximo mês"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+    </nav>
   </header>
-  <main>
-    <section id="dashboard" role="tabpanel" aria-labelledby="dashboardLink" tabindex="0">
-      <div class="balance-card">
-        <div class="balance-top">
-          <span class="balance-label">Saldo atual</span>
-          <button class="edit-balance-btn" id="openBalanceModal" title="Ajustar saldo" aria-label="Ajustar saldo" aria-haspopup="dialog">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
-            </svg>
-          </button>
-        </div>
-        <div class="balance-amount" id="balance" aria-live="polite"></div>
-        <div class="balance-footer">
-          <span>Previsto após pendentes</span>
-          <span class="forecast-value" id="forecast" aria-live="polite"></span>
-        </div>
-        <small id="partial" hidden>Previsão parcial · há despesas sem valor</small>
-      </div>
-      <nav class="month-selector" aria-label="Mês de referência">
-        <button class="month-nav-btn" id="prev" data-step="-1" aria-label="Mês anterior"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
-        <h2 class="month-title" id="month" aria-live="polite"></h2>
-        <button class="month-nav-btn" id="next" data-step="1" aria-label="Próximo mês"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-      </nav>
-      <h3 class="section-header section-title">Pendentes</h3>
+  <main id="dashboard">
+    <section id="pendingSection" aria-labelledby="pendingTitle">
+      <h3 class="section-title"><span id="pendingTitle">Pendentes</span> (<span id="pendingCount">0</span>)</h3>
       <div class="bill-list" id="pending"></div>
-      <h3 class="section-header section-title">Quitadas</h3>
-      <div class="bill-list" id="paid"></div>
-      <div id="budgetPanel" hidden>
-        <h3 class="section-header section-title" id="budgetTitle">Orçamentos do mês</h3>
-        <section id="budgets" aria-labelledby="budgetTitle"></section>
-      </div>
-      <section id="dataPanel" aria-labelledby="dataTitle">
-        <h3 class="section-header section-title" id="dataTitle">Seus dados</h3>
-        <p id="backupStatus"></p>
-        <div class="data-actions">
-          <button type="button" class="btn-secondary" id="exportData">Exportar backup</button>
-          <button type="button" class="btn-secondary" id="importData">Restaurar backup</button>
-        </div>
-        <input type="file" id="backupFile" accept="application/json,.json" hidden>
-      </section>
-      <footer>
-        <span id="demoNote" hidden>Dados fictícios · Recarregar apaga as alterações.</span>
-        Versão 0.2 · Os dados ficam só neste aparelho.
-      </footer>
     </section>
+    <section id="paidSection" aria-labelledby="paidTitle">
+      <h3 class="section-title"><span id="paidTitle">Quitadas</span> (<span id="paidCount">0</span>)</h3>
+      <div class="bill-list" id="paid"></div>
+    </section>
+    <section id="budgetPanel" aria-labelledby="budgetTitle" hidden>
+      <h3 class="section-title" id="budgetTitle">Orçamentos do mês</h3>
+      <div id="budgets"></div>
+    </section>
+    <footer>
+      <p id="backupStatus"></p>
+      <p id="demoNote" hidden>Dados fictícios · Recarregar apaga as alterações.</p>
+      <p>Versão 0.2.1 · Os dados ficam só neste aparelho.</p>
+    </footer>
   </main>
   <div class="toolbar">
-    <div class="bottom-nav" role="tablist" aria-label="Seções do sistema">
-      <button id="dashboardLink" role="tab" aria-selected="true" aria-controls="dashboard" data-heading="Agora vai">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#home"/></svg>Início
-      </button>
-      <button id="budgetsLink" role="tab" aria-selected="false" disabled title="Em breve">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 18 0v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M12 14l4-6 M6 13h1 M12 6v1 M17 13h1"/></svg>Orçamentos
-      </button>
-      <button role="tab" aria-selected="false" disabled title="Em breve">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 1.4 7M12 7v5l3 2"/></svg>Histórico
-      </button>
-      <button role="tab" aria-selected="false" disabled title="Em breve">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 16v-5m7 5V4m7 12V8" stroke-width="2.4"/></svg>Gráficos
-      </button>
-      <button role="tab" aria-selected="false" disabled title="Em breve">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10 2h4l.6 2.5 2 .9 2.3-1.3 2 3.5-1.9 1.8v5.2l1.9 1.8-2 3.5-2.3-1.3-2 .9L14 22h-4l-.6-2.5-2-.9-2.3 1.3-2-3.5L5 14.6V9.4L3.1 7.6l2-3.5 2.3 1.3 2-.9Z"/></svg>Configurações
-      </button>
-    </div>
     <div id="toast" class="toast" role="status"></div>
+    <div class="more-menu" id="moreMenu" hidden>
+      <button id="exportData"><svg aria-hidden="true"><use href="#up"/></svg>Exportar backup</button>
+      <button id="importData"><svg aria-hidden="true"><use href="#down"/></svg>Restaurar backup</button>
+      <button disabled title="Em breve"><svg aria-hidden="true"><use href="#gear"/></svg>Configurações</button>
+    </div>
+    <input type="file" id="backupFile" accept="application/json,.json" hidden>
+    <nav class="bottom-nav" aria-label="Navegação principal">
+      <button class="nav-item" id="homeTab" aria-current="page" aria-label="Despesas" title="Despesas"><svg aria-hidden="true"><use href="#wallet"/></svg></button>
+      <button class="nav-item" disabled aria-label="Gráficos" title="Gráficos, em breve"><svg aria-hidden="true"><use href="#chart"/></svg></button>
+      <button class="fab-add" id="add" aria-label="Nova despesa" title="Nova despesa" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="nav-item" disabled aria-label="Histórico" title="Histórico, em breve"><svg aria-hidden="true"><use href="#history"/></svg></button>
+      <button class="nav-item" id="more" aria-label="Mais opções" title="Mais opções" aria-expanded="false" aria-controls="moreMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3.5" d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+    </nav>
   </div>
   <template id="row">
     <article class="bill-item">
@@ -110,7 +112,11 @@
       <h2 class="modal-title" id="balanceTitle">Ajustar Saldo Atual</h2>
       <div class="input-group">
         <label for="newBalanceInput">Novo valor (€)</label>
-        <input id="newBalanceInput" inputmode="decimal" required autofocus placeholder="Ex. 1.850,50">
+        <div class="stepper-row">
+          <button type="button" class="stepper-btn" data-balance-step="-1000" aria-label="Diminuir 10 euros">−</button>
+          <input id="newBalanceInput" inputmode="decimal" required autofocus placeholder="Ex. 1.850,50">
+          <button type="button" class="stepper-btn" data-balance-step="1000" aria-label="Aumentar 10 euros">+</button>
+        </div>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-secondary" id="cancelBalance">Cancelar</button>

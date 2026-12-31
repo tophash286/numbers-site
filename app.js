@@ -7,7 +7,6 @@ const balanceInput = byId("newBalanceInput");
 const pad = number => String(number).padStart(2, "0");
 const monthKey = date => date.getFullYear() + "-" + pad(date.getMonth() + 1);
 const today = (date = new Date()) => monthKey(date) + "-" + pad(date.getDate());
-const shortDate = iso => iso.split("-").reverse().slice(0, 2).join("/");
 const monthFormat = new Intl.DateTimeFormat("pt-BR", {month: "long", year: "numeric"});
 const currency = new Intl.NumberFormat("pt-BR");
 const now = new Date();
@@ -20,6 +19,7 @@ let unreadable = false;
 let editing = null;
 let toastTimer;
 let lockUntil = 0;
+let filter = null;
 
 const newId = () => Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
 
@@ -132,11 +132,10 @@ function renderBudgets({categories}) {
 function statusOf(item) {
   if (item.payment) return ["success", "Quitada"];
   const note = item.cents === null ? "Sem valor" : item.confirmed ? "" : "Estimada";
-  if (item.due && item.due < today()) {
-    return ["danger", ["Venceu em " + shortDate(item.due), note].filter(Boolean).join(" · ")];
-  }
-  const date = item.due ? "Vence em " + shortDate(item.due) : "Sem vencimento";
-  return [note ? "neutral" : "warning", [note, date].filter(Boolean).join(" · ")];
+  const date = item.due ? dueText(item.due, today()) : "Sem vencimento";
+  const tone = isLate(item, today()) ? "danger"
+    : item.cents === null ? "missing" : item.confirmed ? "warning" : "neutral";
+  return [tone, [date, note].filter(Boolean).join(" · ")];
 }
 
 function renderRow(item) {
@@ -172,39 +171,55 @@ function render() {
   for (const heading of document.querySelectorAll(".month-title")) {
     heading.textContent = title[0].toUpperCase() + title.slice(1);
   }
-  byId("balance").textContent = available(state.balance);
-  byId("pending").replaceChildren();
-  byId("paid").replaceChildren();
   const reference = monthKey(month);
-  const {items, forecast, partial} = monthlyExpenses(state.expenses, reference, state.balance);
-  byId("forecast").textContent = available(forecast);
-  byId("partial").hidden = !partial;
-  byId("budgetPanel").hidden = !demo;
+  const summary = monthlyExpenses(state.expenses, reference, state.balance);
+  byId("balance").textContent = available(state.balance);
+  byId("paidTotal").textContent = money(summary.paidTotal);
+  byId("pendingTotal").textContent = money(summary.pendingTotal);
+  byId("pendingLabel").textContent = summary.partial ? "Pendente parcial" : "Pendente";
+  byId("forecast").textContent = available(summary.forecast);
+  byId("partial").hidden = !summary.partial;
+  byId("partial").textContent = " · " + summary.missing + " sem valor";
+  byId("budgetPanel").hidden = !demo || !!filter;
   if (demo) renderBudgets(monthlyBudgets(budgets, reference, monthKey(now)));
-  items.forEach(renderRow);
+  const lists = splitExpenses(summary.items, filter, today());
+  byId("pendingTitle").textContent = filter === "late" ? "Atrasadas" : "Pendentes";
   for (const id of ["pending", "paid"]) {
-    if (byId(id).childElementCount) continue;
+    const list = lists[id];
+    byId(id).replaceChildren();
+    byId(id + "Section").hidden = !list;
+    if (!list) continue;
+    byId(id + "Count").textContent = list.length;
+    list.forEach(renderRow);
+    if (list.length) continue;
     const message = document.createElement("p");
-    message.textContent = !state.expenses.length && id === "pending"
-      ? "Toque em + para incluir a primeira despesa."
-      : id === "pending" ? "Nenhuma despesa pendente." : "Nenhuma despesa quitada.";
+    message.className = "empty-state";
+    message.textContent = id === "paid" ? "Nenhuma despesa quitada."
+      : filter === "late" ? "Nenhuma despesa atrasada."
+      : state.expenses.length ? "Nenhuma despesa pendente." : "Toque em + para incluir a primeira despesa.";
     byId(id).append(message);
+  }
+  for (const chip of document.querySelectorAll("[data-filter]")) {
+    chip.setAttribute("aria-pressed", String(chip.dataset.filter === filter));
   }
   renderBackup();
 }
 
 function renderBackup() {
   byId("demoNote").hidden = !demo;
-  byId("dataPanel").hidden = demo;
+  byId("exportData").disabled = demo;
+  byId("importData").disabled = demo;
   const status = byId("backupStatus");
   const last = state.lastExport
     ? "Último backup em " + state.lastExport.split("-").reverse().join("/") + "."
     : "Nenhum backup ainda.";
   const due = isBackupDue(state, today());
   status.textContent = unreadable
-    ? "Os dados gravados não puderam ser lidos. Restaure um backup."
-    : last + (due ? " Exporte uma cópia." : "");
+    ? "Os dados gravados não puderam ser lidos. Restaure um backup em Mais opções."
+    : last + (due ? " Exporte uma cópia em Mais opções." : "");
+  status.hidden = demo;
   status.classList.toggle("alert", due || unreadable);
+  byId("more").classList.toggle("alert", !demo && (due || unreadable));
 }
 
 function finish(message) {
@@ -350,6 +365,18 @@ byId("kindField").onchange = syncFields;
 byId("already").onclick = () => saveExpense(true);
 byId("cancel").onclick = () => dialog.close();
 byId("add").onclick = () => openEditor(null);
+for (const chip of document.querySelectorAll("[data-filter]")) {
+  chip.onclick = () => {
+    filter = filter === chip.dataset.filter ? null : chip.dataset.filter;
+    render();
+  };
+}
+for (const button of document.querySelectorAll("[data-balance-step]")) {
+  button.onclick = () => {
+    const cents = readMoney(balanceInput);
+    if (balanceInput.reportValidity()) balanceInput.value = editable(cents + Number(button.dataset.balanceStep));
+  };
+}
 for (const button of document.querySelectorAll("[data-step]")) {
   button.onclick = () => {
     month.setMonth(month.getMonth() + Number(button.dataset.step));

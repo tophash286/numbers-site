@@ -1,6 +1,6 @@
 "use strict";
 
-// Barra inferior, menu Mais e troca de mês pelo gesto. Não altera os dados.
+// Barra inferior, menu Mais, janela Sobre e troca de mês pelo gesto. Não altera os dados.
 {
   const more = document.getElementById("more");
   const menu = document.getElementById("moreMenu");
@@ -17,6 +17,11 @@
     toggleMenu(false);
     more.focus();
   });
+  const about = document.getElementById("aboutModal");
+  document.getElementById("openAbout").onclick = () => about.showModal();
+  document.getElementById("closeAbout").onclick = () => about.close();
+  // O item do menu já está oculto, então o foco volta ao botão que abriu o menu.
+  about.addEventListener("close", () => more.focus());
   document.getElementById("homeTab").onclick = () => { document.querySelector("main").scrollTop = 0; };
 
   // Deslizar para a esquerda abre o próximo mês. Para a direita, o anterior.

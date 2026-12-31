@@ -7,15 +7,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="referrer" content="no-referrer">
   <title>Despesas · AC Sistema</title>
-  <link rel="stylesheet" href="style.css?v=0.3.5">
-  <script defer src="finance.js?v=0.3.5"></script>
-  <script defer src="recurrence.js?v=0.3.5"></script>
-  <script defer src="history.js?v=0.3.5"></script>
-  <script defer src="storage.js?v=0.3.5"></script>
-  <script defer src="navigation.js?v=0.3.5"></script>
-  <script defer src="app.js?v=0.3.5"></script>
-  <script defer src="charts.js?v=0.3.5"></script>
-  <script defer src="update.js?v=0.3.5"></script>
+  <link rel="stylesheet" href="style.css?v=0.3.6">
+  <script defer src="finance.js?v=0.3.6"></script>
+  <script defer src="recurrence.js?v=0.3.6"></script>
+  <script defer src="history.js?v=0.3.6"></script>
+  <script defer src="storage.js?v=0.3.6"></script>
+  <script defer src="navigation.js?v=0.3.6"></script>
+  <script defer src="app.js?v=0.3.6"></script>
+  <script defer src="charts.js?v=0.3.6"></script>
+  <script defer src="update.js?v=0.3.6"></script>
 </head>
 <body>
   <svg class="symbols" width="0" height="0" aria-hidden="true">
@@ -35,6 +35,7 @@
     <symbol id="history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2"/></symbol>
     <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10 2h4l.6 2.5 2 .9 2.3-1.3 2 3.5-1.9 1.8v5.2l1.9 1.8-2 3.5-2.3-1.3-2 .9L14 22h-4l-.6-2.5-2-.9-2.3 1.3-2-3.5L5 14.6V9.4L3.1 7.6l2-3.5 2.3 1.3 2-.9Z"/></symbol>
     <symbol id="refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
     <symbol id="up" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
     <symbol id="down" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
   </svg>
@@ -85,7 +86,6 @@
     <footer>
       <p id="backupStatus"></p>
       <p id="demoNote" hidden>Dados fictícios · Recarregar apaga as alterações.</p>
-      <p id="version">Versão 0.3.5 · Os dados ficam só neste aparelho.</p>
     </footer>
   </main>
   <main class="charts" id="charts" aria-labelledby="chartsTitle" hidden>
@@ -140,6 +140,7 @@
       <button id="importData"><svg aria-hidden="true"><use href="#down"/></svg>Restaurar backup</button>
       <button id="updateApp"><svg aria-hidden="true"><use href="#refresh"/></svg>Atualizar aplicativo</button>
       <button disabled title="Em breve"><svg aria-hidden="true"><use href="#gear"/></svg>Configurações</button>
+      <button id="openAbout" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#info"/></svg>Sobre</button>
     </div>
     <input type="file" id="backupFile" accept="application/json,.json" hidden>
     <nav class="bottom-nav" aria-label="Navegação principal">
@@ -220,6 +221,12 @@
       </div>
       <button type="button" class="btn-danger" id="remove">Excluir despesa</button>
     </form>
+  </dialog>
+  <dialog id="aboutModal" aria-labelledby="aboutTitle">
+    <h2 class="modal-title" id="aboutTitle">AC Sistema</h2>
+    <p id="version">Versão 0.3.6</p>
+    <p>Os dados ficam só neste aparelho.</p>
+    <button type="button" class="btn-secondary" id="closeAbout" autofocus>Fechar</button>
   </dialog>
   <dialog id="removeModal" aria-labelledby="removeTitle">
     <h2 class="modal-title" id="removeTitle"></h2>

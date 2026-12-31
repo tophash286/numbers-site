@@ -510,7 +510,7 @@ form { display: grid; gap: 14px; }
   font-weight: 500;
   cursor: pointer;
 }
-#removeModal[open] { display: grid; gap: 12px; }
+#removeModal[open], #aboutModal[open] { display: grid; gap: 12px; }
 
 /* Gráficos */
 .charts { padding-top: calc(22px + env(safe-area-inset-top)); }

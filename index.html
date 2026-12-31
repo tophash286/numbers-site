@@ -7,15 +7,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="referrer" content="no-referrer">
   <title>Despesas · Numbers</title>
-  <link rel="stylesheet" href="style.css?v=0.3.12">
-  <script defer src="finance.js?v=0.3.12"></script>
-  <script defer src="recurrence.js?v=0.3.12"></script>
-  <script defer src="history.js?v=0.3.12"></script>
-  <script defer src="storage.js?v=0.3.12"></script>
-  <script defer src="navigation.js?v=0.3.12"></script>
-  <script defer src="app.js?v=0.3.12"></script>
-  <script defer src="charts.js?v=0.3.12"></script>
-  <script defer src="update.js?v=0.3.12"></script>
+  <link rel="stylesheet" href="style.css?v=0.3.13">
+  <script defer src="finance.js?v=0.3.13"></script>
+  <script defer src="recurrence.js?v=0.3.13"></script>
+  <script defer src="history.js?v=0.3.13"></script>
+  <script defer src="storage.js?v=0.3.13"></script>
+  <script defer src="navigation.js?v=0.3.13"></script>
+  <script defer src="app.js?v=0.3.13"></script>
+  <script defer src="charts.js?v=0.3.13"></script>
+  <script defer src="update.js?v=0.3.13"></script>
 </head>
 <body>
   <svg class="symbols" width="0" height="0" aria-hidden="true">
@@ -58,7 +58,7 @@
       <button class="filter-chip" data-filter="paid" aria-pressed="false"><svg aria-hidden="true"><use href="#check"/></svg>Pagas</button>
       <button class="filter-chip" id="budgetFilter" disabled title="Em breve"><svg aria-hidden="true"><use href="#gauge"/></svg>Orçamentos</button>
     </div>
-    <nav class="month-selector" aria-label="Mês de referência">
+    <nav class="month-selector" aria-label="Mês do vencimento">
       <button class="month-nav-btn" id="prev" data-step="-1" aria-label="Mês anterior"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
       <h2 class="month-title" id="month" aria-live="polite"></h2>
       <button class="month-nav-btn" id="next" data-step="1" aria-label="Próximo mês"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
@@ -189,7 +189,7 @@
         <label><input type="radio" name="kind" id="estimate" value="estimate">Estimado</label>
       </fieldset>
       <div class="input-group" id="dueField">
-        <label for="due">Vencimento (opcional)</label>
+        <label for="due" id="dueLabel">Vencimento</label>
         <div class="date-field">
           <input id="due" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" autocomplete="off">
           <label class="calendar">
@@ -229,7 +229,7 @@
   </dialog>
   <dialog id="aboutModal" aria-labelledby="aboutTitle">
     <h2 class="modal-title" id="aboutTitle">Numbers</h2>
-    <p id="version">Versão 0.3.12</p>
+    <p id="version">Versão 0.3.13</p>
     <p>Os dados ficam só neste aparelho.</p>
     <p id="lastBackup"></p>
     <button type="button" class="btn-secondary" id="closeAbout" autofocus>Fechar</button>

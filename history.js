@@ -16,12 +16,12 @@ function expenseHistories(state, current) {
     Object.assign(group, {name: series.name, icon: series.icon});
     group.variable ||= !series.fixed;
   }
-  const later = state.expenses.filter(item => item.reference > current);
+  const later = state.expenses.filter(item => monthOf(item) > current);
   for (const item of [...expensesUntil(state, current), ...later]) {
     const group = groupOf(state.series.find(series => series.id === item.series) ?? item);
     group.items.push(item);
     // Uma estimativa não é um valor que aconteceu.
-    if (item.confirmed) group.values.set(item.reference, (group.values.get(item.reference) ?? 0) + item.cents);
+    if (item.confirmed) group.values.set(monthOf(item), (group.values.get(monthOf(item)) ?? 0) + item.cents);
   }
   return [...groups.values()]
     .filter(group => group.variable || new Set(group.values.values()).size > 1)
@@ -32,7 +32,7 @@ function expenseHistories(state, current) {
 // Um mês em aberto fica de fora, para uma conta a pagar não sumir da previsão por engano.
 function pastEntry(group, reference, current) {
   if (reference < "2000-01" || reference >= current) return "outside";
-  const items = group.items.filter(item => item.reference === reference);
+  const items = group.items.filter(item => monthOf(item) === reference);
   if (!items.length) return "add";
   if (items.some(item => !item.payment)) return "open";
   return items.length === 1 && items[0].payment.debit === 0 ? "replace" : "paid";
@@ -44,7 +44,7 @@ function registerPast(state, key, reference, cents, today, id) {
   const group = expenseHistories(state, current).find(item => item.key === key);
   const action = group && pastEntry(group, reference, current);
   if (action === "replace") {
-    const {id: saved} = group.items.find(item => item.reference === reference);
+    const {id: saved} = group.items.find(item => monthOf(item) === reference);
     state.expenses.find(item => item.id === saved).cents = cents;
   } else if (action === "add") {
     state.expenses.push({
@@ -57,7 +57,7 @@ function registerPast(state, key, reference, cents, today, id) {
 // O mês passado mais recente sem nenhuma despesa do grupo, a partir do indicado para trás.
 function emptyMonth(group, from) {
   let month = from;
-  while (group.items.some(item => item.reference === month)) month = addMonths(month, -1);
+  while (group.items.some(item => monthOf(item) === month)) month = addMonths(month, -1);
   return month;
 }
 

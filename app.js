@@ -10,6 +10,10 @@ const pad = number => String(number).padStart(2, "0");
 const monthKey = date => date.getFullYear() + "-" + pad(date.getMonth() + 1);
 const today = (date = new Date()) => monthKey(date) + "-" + pad(date.getDate());
 const monthFormat = new Intl.DateTimeFormat("pt-BR", {month: "long", year: "numeric"});
+const monthTitle = date => {
+  const title = monthFormat.format(date).replace(" de ", " ");
+  return title[0].toUpperCase() + title.slice(1);
+};
 const currency = new Intl.NumberFormat("pt-BR");
 const now = new Date();
 const month = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -183,9 +187,8 @@ function renderRow(item) {
 }
 
 function render() {
-  const title = monthFormat.format(month).replace(" de ", " ");
   for (const heading of document.querySelectorAll(".month-title")) {
-    heading.textContent = title[0].toUpperCase() + title.slice(1);
+    heading.textContent = monthTitle(month);
   }
   const reference = monthKey(month);
   const summary = monthlyExpenses(expensesUntil(state, reference), reference, state.balance);
@@ -323,9 +326,13 @@ function openEditor(item, confirming = false, details = false) {
   const payment = item?.payment;
   byId("title").textContent = payment ? "Despesa paga" : !item ? "Nova despesa"
     : details ? "Nome e repetição" : "Valor e vencimento";
+  // As despesas antigas sem vencimento continuam aceitas, no mês em que já estavam.
+  const undated = !!item && !item.due;
+  byId("dueLabel").textContent = undated ? "Vencimento (opcional)" : "Vencimento";
+  due.required = !undated && !payment;
   // O campo oculto não informa a despesa nem o valor. A linha abaixo do título informa.
-  byId("reference").textContent = [item ? item.name : "Referência", details && money(item.cents),
-    byId("month").textContent, item?.series && "Mensal"].filter(Boolean).join(" · ");
+  byId("reference").textContent = [item?.name, details && money(item.cents),
+    undated && "Sem vencimento, fica em " + monthTitle(month), item?.series && "Mensal"].filter(Boolean).join(" · ");
   byId("nameField").hidden = !!item && !details;
   byId("amountField").hidden = details;
   byId("dueField").hidden = !!payment || details;
@@ -379,7 +386,7 @@ function saveExpense() {
   const repeats = changesSeries();
   if (repeats && !due.validationMessage && picker.value &&
       Math.abs(monthsBetween(editing?.reference ?? monthKey(month), picker.value)) > 12) {
-    due.setCustomValidity("Para repetir, use um vencimento a até 12 meses do mês da despesa.");
+    due.setCustomValidity("Para repetir, use um vencimento a até 12 meses do mês aberto.");
     byId("dueField").hidden = false;
   }
   if (!byId("editor").reportValidity()) return;
@@ -392,11 +399,15 @@ function saveExpense() {
   // Quem só corrige a estimativa não confirma a data prevista.
   fields.duePredicted = !!editing?.duePredicted && !fields.confirmed && fields.due === editing.due;
   const confirms = !!editing && !editing.confirmed && fields.confirmed;
+  const dueMonth = fields.due.slice(0, 7);
+  // A despesa pode sair do mês aberto. O aviso diz onde ela está.
+  const moved = dueMonth && dueMonth !== monthKey(month)
+    ? " · Está em " + monthTitle(new Date(dueMonth + "-01T00:00:00")) : "";
   const message = confirms ? fields.name + " · Valor confirmado" : "Despesa salva";
-  const saved = commit(message, next => {
+  const saved = commit(message + moved, next => {
     let item = editing && takeExpense(next, editing);
     if (!item) {
-      item = {id: newId(), reference: monthKey(month), icon: "receipt", series: null, payment: null};
+      item = {id: newId(), reference: dueMonth, icon: "receipt", series: null, payment: null};
       next.expenses.push(item);
     }
     Object.assign(item, fields);
@@ -484,9 +495,11 @@ window.addEventListener("resize", closeRowMenu);
 // A exclusão não altera o saldo. Uma despesa paga precisa antes ter o pagamento desfeito.
 function openRemoval(item) {
   editing = item;
-  const {name, series} = item;
+  const {name, series, due: date} = item;
   const kept = series ? paidLater(state, item).length : 0;
-  byId("removeTitle").textContent = "Excluir " + name + "?";
+  byId("removeTitle").textContent = "Excluir " + name +
+    // Um mês pode ter duas da mesma série. A data diz qual será excluída.
+    (series && date ? " de " + date.slice(8) + "/" + date.slice(5, 7) : "") + "?";
   byId("removeNote").textContent = "O saldo não muda. Não é possível recuperar pelo aplicativo." +
     (series ? " Os meses anteriores ficam." : "") +
     (kept ? " Pagamentos já feitos em meses seguintes também ficam: " + kept + "." : "");

@@ -17,14 +17,18 @@ function parseCents(value, {allowNegative = false, maxDigits = 9} = {}) {
   return sign ? -cents : cents;
 }
 
+// Mês em que a despesa aparece. É o do vencimento. Sem vencimento, é o mês gravado.
+// "reference" continua gravado e identifica o mês da série. Para voltar a usá-lo na tela, basta mudar aqui.
+const monthOf = item => item.due ? item.due.slice(0, 7) : item.reference;
+
 // Os totais abrangem o mês inteiro. Uma despesa sem valor é contada à parte, nunca como zero.
 // A previsão desconta também o que ficou em aberto nos meses anteriores.
 function monthlyExpenses(expenses, reference, balance) {
-  const items = expenses.filter(item => item.reference === reference);
+  const items = expenses.filter(item => monthOf(item) === reference);
   const sum = list => list.reduce((total, item) => total + (item.cents ?? 0), 0);
   const pending = items.filter(item => !item.payment);
   const pendingTotal = sum(pending);
-  const earlier = expenses.filter(item => !item.payment && item.reference < reference);
+  const earlier = expenses.filter(item => !item.payment && monthOf(item) < reference);
   const earlierTotal = sum(earlier);
   const withoutValue = list => list.filter(item => item.cents === null).length;
   const missing = withoutValue(pending);

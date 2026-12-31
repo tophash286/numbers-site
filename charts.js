@@ -10,10 +10,7 @@ let chartMonth = null;
 
 const monthDate = reference => new Date(Number(reference.slice(0, 4)), Number(reference.slice(5)) - 1, 1);
 const shortMonth = new Intl.DateTimeFormat("pt-BR", {month: "short"});
-function monthName(reference) {
-  const title = monthFormat.format(monthDate(reference)).replace(" de ", " ");
-  return title[0].toUpperCase() + title.slice(1);
-}
+const monthName = reference => monthTitle(monthDate(reference));
 const chartGroups = () => expenseHistories(state, today().slice(0, 7));
 const chartGroup = (groups = chartGroups()) => groups.find(group => group.key === chartKey);
 
@@ -109,18 +106,18 @@ function renderColumns(group) {
 }
 
 function renderMonths(group) {
-  const items = [...group.items].sort((a, b) => b.reference.localeCompare(a.reference));
+  const items = [...group.items].sort((a, b) => monthOf(b).localeCompare(monthOf(a)));
   byId("chartMonths").replaceChildren(...items.map(item => {
     const row = document.createElement("button");
     const name = document.createElement("span");
     const status = document.createElement("span");
     const amount = document.createElement("strong");
-    name.textContent = monthName(item.reference);
+    name.textContent = monthName(monthOf(item));
     status.textContent = item.payment ? "Paga" : item.cents === null ? "Sem valor" : item.confirmed ? "Pendente" : "Estimada";
     amount.textContent = money(item.cents);
     row.append(name, status, amount);
     row.onclick = () => {
-      const date = monthDate(item.reference);
+      const date = monthDate(monthOf(item));
       month.setFullYear(date.getFullYear(), date.getMonth(), 1);
       showCharts(false);
       render();

@@ -25,26 +25,33 @@ function dueIn(series, reference) {
 const covers = (series, reference) =>
   series.start <= reference && (!series.until || reference < series.until) && !series.skips.includes(reference);
 
-function expensesIn(state, reference) {
-  const saved = state.expenses.filter(item => item.reference === reference);
-  const planned = state.series
-    .filter(series => covers(series, reference) && !saved.some(item => item.series === series.id))
-    .map(series => {
-      const due = dueIn(series, reference);
-      return {
-        id: series.id + "@" + reference, name: series.name, icon: series.icon, cents: series.cents, due,
-        confirmed: series.fixed, duePredicted: !!due && !series.fixed, reference, series: series.id, payment: null
-      };
-    });
-  return [...saved, ...planned];
+function planned(series, reference) {
+  const due = dueIn(series, reference);
+  return {
+    id: series.id + "@" + reference, name: series.name, icon: series.icon, cents: series.cents, due,
+    confirmed: series.fixed, duePredicted: !!due && !series.fixed, reference, series: series.id, payment: null
+  };
 }
 
-// Todos os meses, do mais antigo até o indicado. Inclui os meses das séries que ninguém abriu.
-function expensesUntil(state, reference) {
-  const months = [...state.expenses.map(item => item.reference), ...state.series.map(series => series.start)];
-  const items = [];
-  let current = months.reduce((first, month) => month < first ? month : first, reference);
-  for (; current <= reference; current = addMonths(current, 1)) items.push(...expensesIn(state, current));
+// Pelo mês gravado, que identifica cada repetição. Para a tela, use expensesUntil.
+function expensesIn(state, reference) {
+  const saved = state.expenses.filter(item => item.reference === reference);
+  return [...saved, ...state.series
+    .filter(series => covers(series, reference) && !saved.some(item => item.series === series.id))
+    .map(series => planned(series, reference))];
+}
+
+// Tudo o que vence até o mês indicado. Inclui os meses das séries que ninguém abriu.
+function expensesUntil(state, month) {
+  const items = state.expenses.filter(item => monthOf(item) <= month);
+  const saved = new Set(state.expenses.map(item => item.series + "@" + item.reference));
+  for (const series of state.series) {
+    // A fatura de um mês pode vencer em outro. A série guarda essa distância.
+    const last = addMonths(month, series.day ? -series.offset : 0);
+    for (let current = series.start; current <= last; current = addMonths(current, 1)) {
+      if (covers(series, current) && !saved.has(series.id + "@" + current)) items.push(planned(series, current));
+    }
+  }
   return items;
 }
 
@@ -52,9 +59,9 @@ function expensesUntil(state, reference) {
 function takeExpense(state, {id, reference}) {
   const saved = state.expenses.find(item => item.id === id);
   if (saved) return saved;
-  const planned = expensesIn(state, reference).find(item => item.id === id);
-  if (planned) state.expenses.push(planned);
-  return planned;
+  const item = expensesIn(state, reference).find(item => item.id === id);
+  if (item) state.expenses.push(item);
+  return item;
 }
 
 // Encerra a série antes do mês indicado. Uma série que não cobre nenhum mês é descartada.

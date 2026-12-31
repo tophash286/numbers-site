@@ -2,19 +2,31 @@
   color-scheme: dark;
   --bg-device: #0d121f;
   --bg-surface: #151c2e;
+  --bg-dialog: #161e31;
   --border-subtle: rgba(255, 255, 255, 0.07);
   --border-highlight: rgba(255, 255, 255, 0.14);
 
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
 
-  --status-danger-bg: rgba(239, 68, 68, 0.14);
+  /* Cores com significado. O guia está em docs/INTERFACE.md, seção Cores. */
+  --late: 248, 113, 113;
+  --late-text: #fca5a5;
+  --pending: 245, 158, 11;
+  --pending-text: #fcd34d;
+  --estimated: 192, 132, 252;
+  --estimated-text: #d8b4fe;
+  --missing: 148, 163, 184;
+  --missing-text: #cbd5e1;
+  --paid: 16, 185, 129;
+  --paid-text: #6ee7b7;
 
-  --status-warning: #f59e0b;
-  --status-warning-bg: rgba(245, 158, 11, 0.14);
+  /* Azul é do aplicativo: ação, seleção, foco e aviso. Nunca um estado. */
+  --app: #3b82f6;
+  --app-light: #93c5fd;
+  --app-fill: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
 
-  --status-success-bg: rgba(16, 185, 129, 0.14);
-
+  /* LED de pagamento */
   --led-off: #94a3b8;
   --led-on: #34d399;
   --led-glow: rgba(52, 211, 153, 0.55);
@@ -60,7 +72,7 @@ main {
 
 body:has(dialog[open]) main { overflow: hidden; }
 [hidden] { display: none !important; }
-:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--app-light); outline-offset: 2px; }
 button { background: none; border: 0; cursor: pointer; color: inherit; }
 button, input, select { font: inherit; }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -109,8 +121,9 @@ footer {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
-#paidTotal { color: #6ee7b7; }
-#pendingTotal { color: #fde68a; }
+#paidTotal { color: var(--paid-text); }
+#pendingTotal, #earlier { color: var(--pending-text); }
+#partial { color: var(--missing-text); }
 .forecast {
   grid-column: 1 / -1;
   margin-top: 8px;
@@ -120,7 +133,6 @@ footer {
   font-size: 12px;
 }
 .forecast strong { color: var(--text-primary); font-variant-numeric: tabular-nums; }
-#partial, #earlier { color: #fcd34d; }
 #earlier:not([hidden]) { display: block; }
 
 .filter-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 18px 0 16px; }
@@ -139,7 +151,7 @@ footer {
 }
 .filter-chip svg { width: 16px; height: 16px; }
 .filter-chip[aria-pressed="true"] {
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  background: var(--app-fill);
   border-color: rgba(147, 197, 253, 0.5);
   color: #fff;
   font-weight: 600;
@@ -173,7 +185,8 @@ button:disabled { cursor: default; opacity: .5; }
   font-size: 13px;
   font-weight: 600;
 }
-#backupNotice { border-color: rgba(252, 211, 77, 0.5); background: rgba(180, 83, 9, 0.25); }
+/* Só para falha nos dados. O lembrete de backup é azul, como os outros avisos. */
+.notice.problem { border-color: rgba(var(--late), 0.6); background: rgba(var(--late), 0.14); }
 .empty-state {
   background: rgba(21, 28, 46, 0.45);
   border: 1px dashed var(--border-highlight);
@@ -191,11 +204,11 @@ button:disabled { cursor: default; opacity: .5; }
 }
 
 /* O contorno repete a cor do estado. O texto fica na etiqueta. */
-.tone-danger { --tone: 248, 113, 113; }
-.tone-warning { --tone: 245, 158, 11; }
-.tone-neutral { --tone: 129, 140, 248; }
-.tone-missing { --tone: 148, 163, 184; }
-.tone-success { --tone: 16, 185, 129; }
+.tone-danger { --tone: var(--late); --tone-text: var(--late-text); }
+.tone-warning { --tone: var(--pending); --tone-text: var(--pending-text); }
+.tone-neutral { --tone: var(--estimated); --tone-text: var(--estimated-text); }
+.tone-missing { --tone: var(--missing); --tone-text: var(--missing-text); }
+.tone-success { --tone: var(--paid); --tone-text: var(--paid-text); }
 
 .bill-item {
   background-color: var(--bg-surface);
@@ -257,31 +270,8 @@ button:disabled { cursor: default; opacity: .5; }
   border-radius: 6px;
   font-size: 11px;
   font-weight: 600;
-}
-
-.badge-danger {
-  background: var(--status-danger-bg);
-  color: #fca5a5;
-}
-
-.badge-warning {
-  background: var(--status-warning-bg);
-  color: #fcd34d;
-}
-
-.badge-neutral {
-  background: rgba(129, 140, 248, 0.16);
-  color: #a5b4fc;
-}
-
-.badge-missing {
-  background: rgba(148, 163, 184, 0.14);
-  color: #cbd5e1;
-}
-
-.badge-success {
-  background: var(--status-success-bg);
-  color: #6ee7b7;
+  background: rgba(var(--tone), 0.14);
+  color: var(--tone-text);
 }
 
 .bill-amount {
@@ -307,8 +297,8 @@ button:disabled { cursor: default; opacity: .5; }
 #budgets span { color: var(--text-secondary); font-size: 12px; }
 #budgets strong { color: var(--text-primary); font-size: 13px; }
 
-progress { --fill: #818cf8; width: 100%; height: 8px; border: 0; border-radius: 8px; overflow: hidden; appearance: none; background: #282f40; }
-progress.low { --fill: var(--status-warning); }
+progress { --fill: var(--app); width: 100%; height: 8px; border: 0; border-radius: 8px; overflow: hidden; appearance: none; background: #282f40; }
+progress.low { --fill: rgb(var(--late)); }
 #budgets progress:not(:last-child) { margin-bottom: 10px; }
 progress::-webkit-progress-bar { background: #282f40; }
 progress::-webkit-progress-value { background: var(--fill); border-radius: 8px; }
@@ -357,7 +347,7 @@ progress::-moz-progress-bar { background: var(--fill); border-radius: 8px; }
   gap: 2px;
   width: 210px;
   padding: 6px;
-  background: #161e31;
+  background: var(--bg-dialog);
   border: 1px solid rgba(255, 255, 255, 0.11);
   border-radius: 16px;
   box-shadow: 0 18px 36px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
@@ -404,7 +394,7 @@ dialog {
   padding: 22px 20px 20px;
   border: 1px solid rgba(255, 255, 255, 0.11);
   border-radius: 24px;
-  background: #161e31;
+  background: var(--bg-dialog);
   box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   color: var(--text-primary);
 }
@@ -467,10 +457,10 @@ form { display: grid; gap: 14px; }
   font-size: 14px;
 }
 .choices label:has(:checked) { border-color: rgba(147, 197, 253, 0.45); background: rgba(59, 130, 246, 0.16); }
-.choices input { accent-color: #4285ff; width: 16px; height: 16px; }
+.choices input { accent-color: var(--app); width: 16px; height: 16px; }
 .repeat { display: grid; gap: 4px; font-size: 14px; }
 .repeat label { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; }
-.repeat input { accent-color: #4285ff; width: 18px; height: 18px; }
+.repeat input { accent-color: var(--app); width: 18px; height: 18px; }
 .repeat p, #removeNote { color: var(--text-secondary); font-size: 12px; }
 .date-field { position: relative; }
 #due { padding-right: 48px; }
@@ -484,7 +474,7 @@ form { display: grid; gap: 14px; }
   place-items: center;
   color: white;
 }
-.calendar:focus-within { outline: 2px solid #4285ff; border-radius: 10px; }
+.calendar:focus-within { outline: 2px solid var(--app-light); border-radius: 10px; }
 #picker { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer; padding: 0; }
 
 /* Cancelar e Salvar ficam à vista mesmo quando os campos rolam. A folga de baixo é da faixa, não da janela. */
@@ -497,12 +487,12 @@ dialog:has(.modal-actions) { padding-bottom: 0; }
   gap: 10px;
   margin: -6px -20px 0;
   padding: 12px 20px 20px;
-  background: #161e31;
+  background: var(--bg-dialog);
 }
 
 .btn-primary {
   flex: 1;
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  background: var(--app-fill);
   color: #fff;
   border: 1px solid rgba(147, 197, 253, 0.35);
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
@@ -523,8 +513,8 @@ dialog:has(.modal-actions) { padding-bottom: 0; }
 }
 
 .btn-danger {
-  background: var(--status-danger-bg);
-  color: #fca5a5;
+  background: rgba(var(--late), 0.14);
+  color: var(--late-text);
   border: 1px solid var(--border-subtle);
   padding: 12px 16px;
   border-radius: 12px;
@@ -575,9 +565,9 @@ dialog:has(.modal-actions) { padding-bottom: 0; }
   line-height: 15px;
 }
 .chart-plot { display: flex; align-items: end; justify-content: center; width: 100%; height: 100%; }
-.chart-plot span { width: min(24px, 70%); min-height: 2px; border-radius: 4px 4px 0 0; background: #3b82f6; }
+.chart-plot span { width: min(24px, 70%); min-height: 2px; border-radius: 4px 4px 0 0; background: var(--app); }
 .chart-column[aria-pressed="true"] { color: var(--text-primary); font-weight: 700; }
-.chart-column[aria-pressed="true"] .chart-plot span { background: #93c5fd; }
+.chart-column[aria-pressed="true"] .chart-plot span { background: var(--app-light); }
 .chart-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-subtle); text-align: center; }
 .chart-stats dt { color: var(--text-secondary); font-size: 11px; }
 .chart-stats dd { font-size: 15px; font-weight: 600; }
@@ -585,7 +575,7 @@ dialog:has(.modal-actions) { padding-bottom: 0; }
 /* Sem isto, o iPhone dá ao campo de mês uma largura própria, que passa da caixa. */
 #pastMonth { -webkit-appearance: none; appearance: none; }
 #pastMonth::-webkit-date-and-time-value { text-align: left; }
-#pastNote.alert { color: #fcd34d; }
+#pastNote.alert { color: var(--late-text); }
 .chart-months { display: grid; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: 16px; background: var(--bg-surface); }
 .chart-months button { display: grid; grid-template-columns: minmax(0, 1fr) auto 84px; gap: 8px; align-items: center; min-height: 44px; padding: 8px 14px; font-size: 14px; text-align: left; }
 .chart-months button + button { border-top: 1px solid var(--border-subtle); }
@@ -600,7 +590,7 @@ dialog:has(.modal-actions) { padding-bottom: 0; }
 .row-menu p { padding: 8px 12px 4px; font-size: 12px; }
 .row-menu button { min-height: 44px; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 500; text-align: left; }
 .row-menu button:hover { background: rgba(255, 255, 255, 0.08); }
-.row-menu .danger { color: #fca5a5; }
+.row-menu .danger { color: var(--late-text); }
 
 .copies { display: grid; gap: 8px; margin: 12px 0; }
 .copies button { display: grid; gap: 3px; padding: 10px 12px; border: 1px solid var(--border-highlight); border-radius: 12px; color: var(--text-secondary); font-size: 13px; text-align: left; }

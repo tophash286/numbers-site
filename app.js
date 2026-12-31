@@ -210,7 +210,6 @@ function renderRow(item) {
   row.querySelector(".bill-amount").textContent = money(item.cents);
   row.querySelector(".repeat-icon").toggleAttribute("hidden", !item.series);
   const badge = row.querySelector(".badge");
-  badge.classList.add("badge-" + tone);
   badge.textContent = label;
   row.querySelector(".value-kind").textContent = valueKind(item);
   // Só o LED paga. Sem valor confirmado, abre o valor. Aceso, pergunta antes de desfazer.
@@ -286,6 +285,7 @@ function renderBackup() {
   const days = Math.round((Date.parse(today()) - Date.parse(state.lastExport)) / 86400000);
   const problem = dataProblem();
   notice.hidden = demo || !(problem || copyFailed || isBackupDue(state, today()));
+  notice.classList.toggle("problem", !!(problem || copyFailed));
   notice.textContent = problem ? problem[0]
     : copyFailed ? "Não foi possível guardar a cópia automática · Toque para exportar"
     : (state.lastExport ? "Último backup há " + days + " dias" : "Nenhum backup ainda") + " · Toque para exportar";

@@ -5,7 +5,9 @@ const dialog = byId("expenseModal");
 const balanceModal = byId("balanceModal");
 const removeModal = byId("removeModal");
 const rowMenu = byId("rowMenu");
+const copiesModal = byId("copiesModal");
 const balanceInput = byId("newBalanceInput");
+const appVersion = byId("version").textContent.match(/Versão (\d+(?:\.\d+)+)/)[1];
 const pad = number => String(number).padStart(2, "0");
 const monthKey = date => date.getFullYear() + "-" + pad(date.getMonth() + 1);
 const today = (date = new Date()) => monthKey(date) + "-" + pad(date.getDate());
@@ -22,6 +24,9 @@ const demo = new URLSearchParams(location.search).has("exemplo");
 let state = emptyState();
 let savedText = null;
 let unreadable = false;
+let incomplete = false;
+let missing = false;
+let copyFailed = false;
 let editing = null;
 let showsDetails = false;
 let toastTimer;
@@ -58,10 +63,42 @@ function load() {
     savedText = localStorage.getItem(storageKey);
     state = savedText === null ? emptyState() : parseState(savedText);
     unreadable = false;
+    // Gravar depois de uma leitura incompleta apagaria o que faltou.
+    incomplete = savedText !== null && !keepsAll(savedText, state);
+    missing = savedText === null && localCopies().list.length > 0;
   } catch {
     // Mantém intacto o que está gravado até a pessoa restaurar um backup.
     state = emptyState();
     unreadable = true;
+    incomplete = missing = false;
+  }
+}
+
+const localCopies = () => readCopies(localStorage.getItem(copiesKey));
+
+// Guarda o texto como está gravado, mesmo que esta versão não consiga lê-lo.
+function keepCopy(reason) {
+  const {list} = localCopies();
+  const text = localStorage.getItem(storageKey);
+  const copy = {date: today() + " " + new Date().toTimeString().slice(0, 5), reason, text};
+  // Sem espaço para todas, fica só a mais nova.
+  for (const next of text === null ? [list] : [addCopy(list, copy), [copy]]) {
+    const content = JSON.stringify({version: appVersion, list: next});
+    try {
+      localStorage.setItem(copiesKey, content);
+      if (localStorage.getItem(copiesKey) === content) return true;
+    } catch {}
+  }
+  return false;
+}
+
+// Na primeira abertura de cada versão, guarda os dados antes de qualquer gravação.
+function protect() {
+  if (demo) return;
+  try {
+    if (localCopies().version !== appVersion) copyFailed = !keepCopy(appVersion);
+  } catch {
+    copyFailed = true;
   }
 }
 
@@ -70,6 +107,7 @@ function write(next) {
   if (demo) return true;
   const text = serializeState(next);
   try {
+    if (!readWhole(text)) throw Error("Esta gravação não poderia ser lida depois");
     localStorage.setItem(storageKey, text);
     if (localStorage.getItem(storageKey) !== text) throw Error("Gravação não confirmada");
   } catch {
@@ -77,6 +115,7 @@ function write(next) {
     return false;
   }
   savedText = text;
+  missing = false;
   return true;
 }
 
@@ -87,6 +126,10 @@ function changedElsewhere() {
 function commit(message, change) {
   if (unreadable) {
     alert("Os dados gravados não puderam ser lidos. Restaure um backup antes de continuar.");
+    return false;
+  }
+  if (incomplete) {
+    alert("Esta versão não leu todos os dados gravados. Nada foi alterado. Atualize o aplicativo quando houver correção.");
     return false;
   }
   if (changedElsewhere()) {
@@ -233,6 +276,7 @@ function renderBackup() {
   byId("demoNote").hidden = !demo;
   byId("exportData").disabled = demo;
   byId("importData").disabled = demo;
+  byId("openCopies").disabled = demo;
   byId("lastBackup").hidden = demo || unreadable;
   byId("lastBackup").textContent = state.lastExport
     ? "Último backup em " + state.lastExport.split("-").reverse().join("/") + "."
@@ -240,9 +284,23 @@ function renderBackup() {
   // Os avisos ficam só no topo da lista. O de backup vem antes do de versão nova, para exportar antes de atualizar.
   const notice = byId("backupNotice");
   const days = Math.round((Date.parse(today()) - Date.parse(state.lastExport)) / 86400000);
-  notice.hidden = demo || !(unreadable || isBackupDue(state, today()));
-  notice.textContent = unreadable ? "Não foi possível ler os dados · Toque para restaurar um backup"
+  const problem = dataProblem();
+  notice.hidden = demo || !(problem || copyFailed || isBackupDue(state, today()));
+  notice.textContent = problem ? problem[0]
+    : copyFailed ? "Não foi possível guardar a cópia automática · Toque para exportar"
     : (state.lastExport ? "Último backup há " + days + " dias" : "Nenhum backup ainda") + " · Toque para exportar";
+}
+
+// O que impede o uso normal e o que o toque no aviso faz.
+function dataProblem() {
+  if (incomplete) {
+    return ["Esta versão não leu todos os dados. Nada foi alterado · Toque para procurar correção", () => byId("updateApp").click()];
+  }
+  const canGoBack = (unreadable || missing) && localCopies().list.some(copy => readWhole(copy.text));
+  if (canGoBack) {
+    return [(missing ? "Os dados não foram encontrados" : "Não foi possível ler os dados") + " · Toque para ver as cópias", openCopies];
+  }
+  return unreadable ? ["Não foi possível ler os dados · Toque para restaurar um backup", () => byId("backupFile").click()] : null;
 }
 
 function finish(message) {
@@ -549,7 +607,7 @@ function download(file) {
 // No iPhone, a folha de compartilhamento oferece "Salvar em Arquivos". O destino é escolha da pessoa.
 async function exportBackup() {
   const copy = {...state, lastExport: today()};
-  const text = unreadable ? savedText ?? "" : serializeState(copy);
+  const text = unreadable || incomplete ? savedText ?? "" : serializeState(copy);
   const name = "numbers-backup-" + today() + ".json";
   const file = new File([text], name, {type: "application/json"});
   const data = {files: [file]};
@@ -560,12 +618,15 @@ async function exportBackup() {
     if (error.name !== "AbortError") alert("Não foi possível exportar o backup.");
     return;
   }
-  if (!unreadable) commit("Backup exportado", next => { next.lastExport = copy.lastExport; });
+  copyFailed = false;
+  if (unreadable || incomplete) render();
+  else commit("Backup exportado", next => { next.lastExport = copy.lastExport; });
 }
 byId("exportData").onclick = exportBackup;
 byId("backupNotice").onclick = async event => {
-  if (unreadable) {
-    byId("backupFile").click();
+  const problem = dataProblem();
+  if (problem) {
+    problem[1]();
     return;
   }
   // Um toque duplo não pode abrir duas exportações.
@@ -579,22 +640,43 @@ byId("importData").onclick = () => byId("backupFile").click();
 byId("backupFile").onchange = async event => {
   const [file] = event.target.files;
   if (!file) return;
-  let restored;
-  try {
-    restored = parseState(await file.text());
-  } catch {
-    alert("Este arquivo não é um backup válido. Nada foi alterado.");
-    return;
-  } finally {
-    event.target.value = "";
-  }
-  const question = "Backup com " + restored.expenses.length + " despesas e saldo de " +
-    available(restored.balance) + ". Substituir tudo o que está neste aparelho?";
-  if (!confirm(question) || !write(restored)) return;
-  state = restored;
-  unreadable = false;
-  finish("Backup restaurado");
+  const restored = await file.text().then(readWhole, () => null);
+  event.target.value = "";
+  if (restored) replaceData(restored, "Backup", "Backup restaurado");
+  else alert("Este arquivo não é um backup válido. Nada foi alterado.");
 };
+
+const describe = data => data.expenses.length + " despesas e saldo de " + available(data.balance);
+
+// Guarda antes o que está no aparelho, para poder desfazer a troca.
+function replaceData(next, source, message) {
+  if (!confirm(source + " com " + describe(next) + ". Substituir tudo o que está neste aparelho?")) return;
+  if (!keepCopy("") && !confirm("Não foi possível guardar uma cópia dos dados atuais. Continuar mesmo assim?")) return;
+  if (!write(next)) return;
+  state = next;
+  unreadable = incomplete = false;
+  finish(message);
+}
+
+function openCopies() {
+  const {list} = localCopies();
+  byId("copiesEmpty").hidden = !!list.length;
+  byId("copiesList").replaceChildren(...list.map(copy => {
+    const data = readWhole(copy.text);
+    const button = document.createElement("button");
+    const title = document.createElement("strong");
+    const [date, time] = copy.date.split(" ");
+    title.textContent = (copy.reason ? "Antes da versão " + copy.reason : "Antes de restaurar") +
+      " · " + date.split("-").reverse().join("/") + " às " + time;
+    button.append(title, data ? describe(data) : "Não pode ser lida por esta versão");
+    button.disabled = !data;
+    button.onclick = () => replaceData(data, "Cópia", "Cópia restaurada");
+    return button;
+  }));
+  copiesModal.showModal();
+}
+byId("openCopies").onclick = openCopies;
+byId("closeCopies").onclick = () => copiesModal.close();
 
 function refresh() {
   if (!document.querySelector("dialog[open]") && changedElsewhere()) load();
@@ -604,5 +686,6 @@ function refresh() {
 if (!demo) navigator.storage?.persist?.();
 window.addEventListener("focus", refresh);
 window.addEventListener("storage", refresh);
+protect();
 load();
 render();

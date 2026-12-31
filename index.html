@@ -7,15 +7,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="referrer" content="no-referrer">
   <title>Despesas · Numbers</title>
-  <link rel="stylesheet" href="style.css?v=0.3.13">
-  <script defer src="finance.js?v=0.3.13"></script>
-  <script defer src="recurrence.js?v=0.3.13"></script>
-  <script defer src="history.js?v=0.3.13"></script>
-  <script defer src="storage.js?v=0.3.13"></script>
-  <script defer src="navigation.js?v=0.3.13"></script>
-  <script defer src="app.js?v=0.3.13"></script>
-  <script defer src="charts.js?v=0.3.13"></script>
-  <script defer src="update.js?v=0.3.13"></script>
+  <link rel="stylesheet" href="style.css?v=0.3.14">
+  <script defer src="finance.js?v=0.3.14"></script>
+  <script defer src="recurrence.js?v=0.3.14"></script>
+  <script defer src="history.js?v=0.3.14"></script>
+  <script defer src="storage.js?v=0.3.14"></script>
+  <script defer src="copies.js?v=0.3.14"></script>
+  <script defer src="navigation.js?v=0.3.14"></script>
+  <script defer src="app.js?v=0.3.14"></script>
+  <script defer src="charts.js?v=0.3.14"></script>
+  <script defer src="update.js?v=0.3.14"></script>
 </head>
 <body>
   <svg class="symbols" width="0" height="0" aria-hidden="true">
@@ -133,6 +134,7 @@
     <div class="more-menu" id="moreMenu" hidden>
       <button id="exportData"><svg aria-hidden="true"><use href="#up"/></svg>Exportar backup</button>
       <button id="importData"><svg aria-hidden="true"><use href="#down"/></svg>Restaurar backup</button>
+      <button id="openCopies" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#history"/></svg>Cópias automáticas</button>
       <button id="updateApp"><svg aria-hidden="true"><use href="#refresh"/></svg>Atualizar aplicativo</button>
       <button disabled title="Em breve"><svg aria-hidden="true"><use href="#gear"/></svg>Configurações</button>
       <button id="openAbout" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#info"/></svg>Sobre</button>
@@ -229,10 +231,17 @@
   </dialog>
   <dialog id="aboutModal" aria-labelledby="aboutTitle">
     <h2 class="modal-title" id="aboutTitle">Numbers</h2>
-    <p id="version">Versão 0.3.13</p>
+    <p id="version">Versão 0.3.14</p>
     <p>Os dados ficam só neste aparelho.</p>
     <p id="lastBackup"></p>
     <button type="button" class="btn-secondary" id="closeAbout" autofocus>Fechar</button>
+  </dialog>
+  <dialog id="copiesModal" aria-labelledby="copiesTitle">
+    <h2 class="modal-title" id="copiesTitle">Cópias automáticas</h2>
+    <p>Ficam só neste aparelho. Toque em uma para voltar a ela.</p>
+    <p id="copiesEmpty">Nenhuma cópia ainda.</p>
+    <div class="copies" id="copiesList"></div>
+    <button type="button" class="btn-secondary" id="closeCopies" autofocus>Fechar</button>
   </dialog>
   <dialog id="removeModal" aria-labelledby="removeTitle">
     <h2 class="modal-title" id="removeTitle"></h2>

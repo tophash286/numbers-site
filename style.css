@@ -574,6 +574,10 @@ form { display: grid; gap: 14px; }
 .row-menu button:hover { background: rgba(255, 255, 255, 0.08); }
 .row-menu .danger { color: #fca5a5; }
 
+.copies { display: grid; gap: 8px; margin: 12px 0; }
+.copies button { display: grid; gap: 3px; padding: 10px 12px; border: 1px solid var(--border-highlight); border-radius: 12px; color: var(--text-secondary); font-size: 13px; text-align: left; }
+.copies strong { color: var(--text-primary); font-weight: 600; }
+
 /* Telas pequenas */
 @media (max-height: 600px) {
   :root { --edge-bottom: max(8px, env(safe-area-inset-bottom)); }

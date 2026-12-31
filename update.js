@@ -5,7 +5,7 @@
   const notice = byId("updateNotice");
   const button = byId("updateApp");
   const readVersion = text => text.match(/Versão (\d+(?:\.\d+)+)/)?.[1];
-  const current = readVersion(byId("version").textContent);
+  const current = appVersion;
   const interval = 10 * 60000;
   let lastCheck = -Infinity;
 

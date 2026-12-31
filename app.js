@@ -3,6 +3,7 @@
 const byId = id => document.getElementById(id);
 const dialog = byId("expenseModal");
 const balanceModal = byId("balanceModal");
+const removeModal = byId("removeModal");
 const balanceInput = byId("newBalanceInput");
 const pad = number => String(number).padStart(2, "0");
 const monthKey = date => date.getFullYear() + "-" + pad(date.getMonth() + 1);
@@ -28,7 +29,7 @@ function example(name, icon, cents, day, confirmed = true, paid = false) {
   const reference = monthKey(month);
   const due = reference + "-" + pad(day);
   const payment = paid ? {date: due > today() ? today() : due, debit: cents} : null;
-  return {id: newId(), name, icon, cents, due, confirmed, reference, payment};
+  return {id: newId(), name, icon, cents, due, confirmed, duePredicted: false, reference, series: null, payment};
 }
 
 function exampleState() {
@@ -132,7 +133,9 @@ function renderBudgets({categories}) {
 function statusOf(item) {
   if (item.payment) return ["success", "Quitada"];
   const note = item.cents === null ? "Sem valor" : item.confirmed ? "" : "Estimada";
-  const date = item.due ? dueText(item.due, today()) : "Sem vencimento";
+  const date = !item.due ? "Sem vencimento"
+    : item.duePredicted ? "Previsto para " + item.due.slice(8) + "/" + item.due.slice(5, 7)
+    : dueText(item.due, today());
   const tone = isLate(item, today()) ? "danger"
     : item.cents === null ? "missing" : item.confirmed ? "warning" : "neutral";
   return [tone, [date, note].filter(Boolean).join(" · ")];
@@ -151,15 +154,16 @@ function renderRow(item) {
   const badge = row.querySelector(".badge");
   badge.classList.add("badge-" + tone);
   badge.textContent = label;
-  const canPay = !item.payment && item.cents !== null;
-  action.title = canPay ? "Registrar pagamento" : "Ver detalhes";
+  // Só um valor confirmado pode ser pago. Sem confirmação, o toque abre a fatura.
+  const canPay = !item.payment && item.confirmed;
+  action.title = canPay ? "Registrar pagamento" : item.payment ? "Ver detalhes" : "Confirmar fatura";
   action.setAttribute("aria-label", [action.title, item.name, money(item.cents), label].join(", "));
   row.onclick = event => {
     if (options.contains(event.target)) return;
     // Impede que um toque duplo pague a linha que acabou de subir.
     if (event.detail > 1 || (canPay && Date.now() < lockUntil)) return;
     if (canPay) pay(item);
-    else openEditor(item);
+    else openEditor(item, true);
   };
   options.setAttribute("aria-label", "Opções de " + item.name);
   options.onclick = () => openEditor(item);
@@ -172,7 +176,7 @@ function render() {
     heading.textContent = title[0].toUpperCase() + title.slice(1);
   }
   const reference = monthKey(month);
-  const summary = monthlyExpenses(state.expenses, reference, state.balance);
+  const summary = monthlyExpenses(expensesIn(state, reference), reference, state.balance);
   byId("balance").textContent = available(state.balance);
   byId("paidTotal").textContent = money(summary.paidTotal);
   byId("pendingTotal").textContent = money(summary.pendingTotal);
@@ -232,17 +236,15 @@ function finish(message) {
   toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
 }
 
-const findExpense = (from, id) => from.expenses.find(item => item.id === id);
-
 function applyPayment(target, item, debit) {
   item.payment = {date: today(), debit};
   target.balance -= debit;
 }
 
-function pay({id, name}) {
-  const paid = commit(name + " · Pagamento registrado", next => {
-    const item = findExpense(next, id);
-    if (item && !item.payment && item.cents !== null) applyPayment(next, item, item.cents);
+function pay(target) {
+  const paid = commit(target.name + " · Pagamento registrado", next => {
+    const item = takeExpense(next, target);
+    if (item && !item.payment && item.confirmed) applyPayment(next, item, item.cents);
   });
   if (paid) lockUntil = Date.now() + 450;
 }
@@ -250,8 +252,28 @@ function pay({id, name}) {
 function syncFields() {
   const hasValue = !!byId("amount").value.trim();
   byId("kindField").hidden = !hasValue || !!editing?.payment;
-  byId("already").hidden = !editing || !!editing.payment || !hasValue || !byId("confirmed").checked;
+  // Confirmar e pagar são passos separados. "Já pago" só aparece depois de a confirmação estar salva.
+  byId("already").hidden = !editing?.confirmed || !!editing.payment || !hasValue || !byId("confirmed").checked;
   byId("amount").setCustomValidity("");
+  syncRepeat(hasValue);
+  byId("save").textContent = editing?.payment ? "Desfazer pagamento"
+    : editing && !editing.confirmed && hasValue && byId("confirmed").checked ? "Confirmar fatura" : "Salvar";
+}
+
+// Diz se salvar cria ou altera a série, além da despesa aberta.
+const changesSeries = () => editing?.series ? byId("following").checked : byId("repeat").checked;
+
+function syncRepeat(hasValue) {
+  const inSeries = !!editing?.series;
+  const active = changesSeries();
+  byId("scopeField").hidden = !inSeries || !!editing.payment;
+  byId("repeatField").hidden = !!editing?.payment || (inSeries && !active);
+  byId("repeatLabel").hidden = inSeries;
+  byId("fixedLabel").hidden = !active || !hasValue;
+  byId("repeatNote").hidden = !active;
+  byId("repeatNote").textContent = !hasValue ? "Os próximos meses virão sem valor."
+    : byId("fixed").checked ? "Os próximos meses já virão confirmados com este valor."
+    : "Os próximos meses virão estimados com este valor.";
 }
 
 const due = byId("due");
@@ -275,14 +297,14 @@ due.oninput = () => {
   due.setCustomValidity(digits && !picker.value ? "Informe uma data válida em DD/MM/AAAA." : "");
 };
 
-function openEditor(item) {
+function openEditor(item, confirming = false) {
   editing = item;
   const payment = item?.payment;
   byId("title").textContent = payment ? "Despesa quitada" : item ? "Editar despesa" : "Nova despesa";
-  byId("reference").textContent = "Referência · " + byId("month").textContent;
+  byId("reference").textContent = "Referência · " + byId("month").textContent + (item?.series ? " · Mensal" : "");
   byId("description").value = item?.name ?? "";
   byId("amount").value = item?.cents == null ? "" : editable(item.cents);
-  byId(item?.cents && !item.confirmed ? "estimate" : "confirmed").checked = true;
+  byId(item?.cents && !item.confirmed && !confirming ? "estimate" : "confirmed").checked = true;
   picker.value = item?.due ?? "";
   picker.parentElement.hidden = !!payment;
   showDueDate();
@@ -291,7 +313,10 @@ function openEditor(item) {
     ? "Registrada em " + payment.date.split("-").reverse().join("/") +
       (payment.debit ? " · Desfaça o pagamento para editar." : " · Sem desconto no saldo.")
     : "";
-  byId("save").textContent = payment ? "Desfazer pagamento" : "Salvar";
+  byId("onlyThis").checked = true;
+  byId("repeat").checked = false;
+  byId("fixed").checked = !!state.series.find(series => series.id === item?.series)?.fixed;
+  byId("remove").hidden = !item || !!payment;
   syncFields();
   dialog.showModal();
 }
@@ -326,6 +351,11 @@ byId("balanceForm").onsubmit = event => {
 
 function saveExpense(alreadyPaid) {
   const cents = readMoney(byId("amount"));
+  const repeats = changesSeries();
+  if (repeats && !due.validationMessage && picker.value &&
+      Math.abs(monthsBetween(editing?.reference ?? monthKey(month), picker.value)) > 12) {
+    due.setCustomValidity("Para repetir, use um vencimento a até 12 meses do mês da despesa.");
+  }
   if (!byId("editor").reportValidity()) return;
   const fields = {
     name: byId("description").value.trim(),
@@ -333,22 +363,29 @@ function saveExpense(alreadyPaid) {
     confirmed: cents !== null && byId("confirmed").checked,
     due: picker.value
   };
+  // Quem só corrige a estimativa não confirma a data prevista.
+  fields.duePredicted = !!editing?.duePredicted && !fields.confirmed && fields.due === editing.due;
   const settle = alreadyPaid && fields.confirmed;
-  const message = settle ? fields.name + " · Quitada sem novo desconto" : "Despesa salva";
-  commit(message, next => {
-    let item = editing && findExpense(next, editing.id);
+  const confirms = !!editing && !editing.confirmed && fields.confirmed;
+  const message = settle ? fields.name + " · Quitada sem novo desconto"
+    : confirms ? fields.name + " · Fatura confirmada" : "Despesa salva";
+  const saved = commit(message, next => {
+    let item = editing && takeExpense(next, editing);
     if (!item) {
-      item = {id: newId(), reference: monthKey(month), icon: "receipt", payment: null};
+      item = {id: newId(), reference: monthKey(month), icon: "receipt", series: null, payment: null};
       next.expenses.push(item);
     }
     Object.assign(item, fields);
+    if (repeats) startSeries(next, item, byId("fixed").checked, newId());
     if (settle) applyPayment(next, item, 0);
   });
+  // Impede que um toque duplo em Confirmar fatura pague a linha que ficou por baixo.
+  if (saved && confirms) lockUntil = Date.now() + 450;
 }
 
-function undoPayment({id}) {
+function undoPayment(target) {
   commit("Pagamento desfeito", next => {
-    const item = findExpense(next, id);
+    const item = takeExpense(next, target);
     if (!item?.payment) return;
     next.balance += item.payment.debit;
     item.payment = null;
@@ -361,9 +398,37 @@ byId("editor").onsubmit = event => {
   else saveExpense(false);
 };
 byId("amount").oninput = syncFields;
-byId("kindField").onchange = syncFields;
+for (const id of ["kindField", "scopeField", "repeatField"]) {
+  byId(id).addEventListener("change", () => {
+    due.setCustomValidity(due.value && !picker.value ? due.validationMessage : "");
+    syncFields();
+  });
+}
 byId("already").onclick = () => saveExpense(true);
 byId("cancel").onclick = () => dialog.close();
+
+// A exclusão não altera o saldo. Uma despesa quitada precisa antes ter o pagamento desfeito.
+byId("remove").onclick = () => {
+  const {name, series} = editing;
+  const kept = series ? paidLater(state, editing).length : 0;
+  dialog.close();
+  byId("removeTitle").textContent = "Excluir " + name + "?";
+  byId("removeNote").textContent = "O saldo não muda. Não é possível recuperar pelo aplicativo." +
+    (series ? " Os meses anteriores ficam." : "") +
+    (kept ? " Pagamentos já feitos em meses seguintes também ficam: " + kept + "." : "");
+  byId("removeOne").textContent = series ? "Excluir apenas esta ocorrência" : "Excluir";
+  byId("removeAll").hidden = !series;
+  removeModal.showModal();
+};
+function confirmRemoval(remove) {
+  commit(editing.name + " · Excluída", next => {
+    const item = takeExpense(next, editing);
+    if (item && !item.payment) remove(next, item);
+  });
+}
+byId("removeOne").onclick = () => confirmRemoval(removeExpense);
+byId("removeAll").onclick = () => confirmRemoval(removeFollowing);
+byId("cancelRemove").onclick = () => removeModal.close();
 byId("add").onclick = () => openEditor(null);
 for (const chip of document.querySelectorAll("[data-filter]")) {
   chip.onclick = () => {

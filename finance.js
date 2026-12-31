@@ -32,7 +32,8 @@ function monthlyExpenses(expenses, reference, balance) {
   };
 }
 
-const isLate = (item, today) => !item.payment && !!item.due && item.due < today;
+// Uma data só prevista não basta para indicar atraso.
+const isLate = (item, today) => !item.payment && !item.duePredicted && !!item.due && item.due < today;
 
 // Pendentes por vencimento, sem data ao final. Quitadas pelo pagamento mais recente.
 function splitExpenses(items, filter, today) {

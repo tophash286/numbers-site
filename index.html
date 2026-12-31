@@ -9,6 +9,7 @@
   <title>Despesas · AC Sistema</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="finance.js"></script>
+  <script defer src="recurrence.js"></script>
   <script defer src="storage.js"></script>
   <script defer src="navigation.js"></script>
   <script defer src="app.js"></script>
@@ -78,7 +79,7 @@
     <footer>
       <p id="backupStatus"></p>
       <p id="demoNote" hidden>Dados fictícios · Recarregar apaga as alterações.</p>
-      <p>Versão 0.2.2 · Os dados ficam só neste aparelho.</p>
+      <p>Versão 0.3 · Os dados ficam só neste aparelho.</p>
     </footer>
   </main>
   <div class="toolbar">
@@ -134,7 +135,7 @@
       <label class="input-group">Valor (€)
         <input id="amount" inputmode="decimal" placeholder="Opcional">
       </label>
-      <fieldset id="kindField">
+      <fieldset class="choices" id="kindField">
         <legend>Valor da despesa</legend>
         <label><input type="radio" name="kind" id="confirmed" value="confirmed" checked>Confirmado</label>
         <label><input type="radio" name="kind" id="estimate" value="estimate">Estimado</label>
@@ -149,13 +150,31 @@
           </label>
         </div>
       </div>
+      <fieldset class="choices" id="scopeField">
+        <legend>Aplicar a alteração</legend>
+        <label><input type="radio" name="scope" id="onlyThis" checked>Só este mês</label>
+        <label><input type="radio" name="scope" id="following">Deste em diante</label>
+      </fieldset>
+      <div class="repeat" id="repeatField">
+        <label id="repeatLabel"><input type="checkbox" id="repeat">Repetir mensalmente</label>
+        <label id="fixedLabel"><input type="checkbox" id="fixed">Manter o mesmo valor</label>
+        <p id="repeatNote"></p>
+      </div>
       <p id="payment"></p>
       <button type="button" class="btn-secondary" id="already">Já pago · sem descontar do saldo</button>
       <div class="modal-actions">
         <button type="button" class="btn-secondary" id="cancel">Cancelar</button>
         <button class="btn-primary" id="save">Salvar</button>
       </div>
+      <button type="button" class="btn-danger" id="remove">Excluir despesa</button>
     </form>
+  </dialog>
+  <dialog id="removeModal" aria-labelledby="removeTitle">
+    <h2 class="modal-title" id="removeTitle"></h2>
+    <p id="removeNote"></p>
+    <button type="button" class="btn-danger" id="removeOne"></button>
+    <button type="button" class="btn-danger" id="removeAll">Excluir esta e as próximas</button>
+    <button type="button" class="btn-secondary" id="cancelRemove" autofocus>Cancelar</button>
   </dialog>
 </body>
 </html>

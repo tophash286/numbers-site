@@ -1,6 +1,6 @@
 "use strict";
 
-// Barra inferior e menu Mais. Não altera os dados.
+// Barra inferior, menu Mais e troca de mês pelo gesto. Não altera os dados.
 {
   const more = document.getElementById("more");
   const menu = document.getElementById("moreMenu");
@@ -18,4 +18,49 @@
     more.focus();
   });
   document.getElementById("homeTab").onclick = () => { document.querySelector("main").scrollTop = 0; };
+
+  // Deslizar para a esquerda abre o próximo mês. Para a direita, o anterior.
+  // Só o topo e a lista escutam o gesto. Os diálogos e a barra inferior ficam de fora.
+  const edge = 30; // O iPhone usa a borda da tela para voltar.
+  let start = null;
+  function begin(event) {
+    const [touch] = event.touches;
+    const free = event.touches.length === 1 && menu.hidden && !(window.visualViewport?.scale > 1.01) &&
+      touch.clientX > edge && touch.clientX < window.innerWidth - edge;
+    start = free ? {x: touch.clientX, y: touch.clientY, time: event.timeStamp, sideways: false} : null;
+  }
+  // O primeiro movimento decide. Se for vertical, é rolagem até o dedo sair da tela.
+  function follow(event) {
+    if (!start) return;
+    if (!start.sideways) {
+      const x = Math.abs(event.touches[0].clientX - start.x);
+      const y = Math.abs(event.touches[0].clientY - start.y);
+      if (Math.max(x, y) < 10) return;
+      if (x <= y * 1.5) {
+        start = null;
+        return;
+      }
+      start.sideways = true;
+    }
+    // Sem isto, o navegador poderia rolar a lista ou voltar de página no mesmo gesto.
+    if (event.cancelable) event.preventDefault();
+  }
+  function end(event) {
+    const from = start;
+    start = null;
+    if (!from?.sideways) return;
+    // Sem isto, soltar o dedo sobre uma despesa poderia contar como toque e pagá-la.
+    if (event.cancelable) event.preventDefault();
+    if (event.timeStamp - from.time > 1000) return;
+    const x = event.changedTouches[0].clientX - from.x;
+    const y = event.changedTouches[0].clientY - from.y;
+    if (Math.abs(x) < 60 || Math.abs(x) < Math.abs(y) * 2) return;
+    document.getElementById(x < 0 ? "next" : "prev").click();
+  }
+  for (const area of document.querySelectorAll(".top, #dashboard")) {
+    area.addEventListener("touchstart", begin, {passive: true});
+    area.addEventListener("touchmove", follow, {passive: false});
+    area.addEventListener("touchend", end);
+    area.addEventListener("touchcancel", () => { start = null; });
+  }
 }
